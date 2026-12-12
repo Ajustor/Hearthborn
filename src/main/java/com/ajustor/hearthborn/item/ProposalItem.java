@@ -1,5 +1,6 @@
 package com.ajustor.hearthborn.item;
 
+import com.ajustor.hearthborn.api.HearthbornHuman;
 import com.ajustor.hearthborn.api.Humans;
 import com.ajustor.hearthborn.api.family.Request;
 import com.ajustor.hearthborn.social.Relations;
@@ -32,7 +33,15 @@ public class ProposalItem extends Item {
 			return InteractionResult.PASS;
 		}
 		if (player.level() instanceof ServerLevel level) {
-			Relations.propose(level.getServer(), Humans.of(player).orElseThrow(), to.get(), request);
+			HearthbornHuman self = Humans.of(player).orElseThrow();
+			// Un mariage arrangé : au nom de son enfant adulte, choisi dans son menu.
+			var child = com.ajustor.hearthborn.social.Matchmaking.onBehalfOf(level.getServer(), player)
+					.filter(c -> c.asEntity() != target);
+			if (child.isPresent()) {
+				Relations.propose(level.getServer(), child.get(), self, to.get(), request);
+			} else {
+				Relations.propose(level.getServer(), self, to.get(), request);
+			}
 			if (consumed && !player.getAbilities().instabuild) {
 				stack.shrink(1);
 			}

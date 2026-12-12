@@ -45,9 +45,19 @@ public interface HearthbornHuman {
 	}
 
 	/**
-	 * Sa réponse quand {@code from} lui demande quelque chose (se fréquenter, se marier, un enfant...). Un joueur
-	 * répond lui-même ({@link Consent#ASK}) ; un PNJ décide ici selon sa propre logique (affinité, relation...).
-	 * Les règles de Hearthborn (parents proches, étapes) sont vérifiées avant.
+	 * Adulte ? Seuls les adultes se fréquentent, se marient et ont des enfants (Hearthborn refuse toute demande qui
+	 * concerne un mineur, avant même de demander son avis). Vrai par défaut ; un enfant de Hearthborn l'est à son
+	 * dernier stade, un enfant d'un mod compagnon doit le dire ici.
+	 */
+	default boolean adult() {
+		return true;
+	}
+
+	/**
+	 * Sa réponse quand {@code from} lui demande quelque chose (se fréquenter, se marier, un enfant...). Un PNJ décide
+	 * ici selon sa propre logique (affinité, relation...). {@link Consent#ASK} : on demande à un joueur, lui-même s'il
+	 * en est un, sinon un joueur de sa famille connecté (un parent, puis un grand-parent) ; s'il n'y en a aucun,
+	 * l'humain accepte. Les règles de Hearthborn (âge, parenté, étapes) sont vérifiées avant.
 	 */
 	default com.ajustor.hearthborn.api.family.Consent consent(com.ajustor.hearthborn.api.family.Request request,
 			HearthbornHuman from) {

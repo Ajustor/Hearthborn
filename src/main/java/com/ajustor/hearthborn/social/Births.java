@@ -36,6 +36,7 @@ public final class Births {
 		LivingEntity entity = mother.asEntity();
 		entity.removeAttached(HbAttachments.PREGNANCY);
 		entity.removeAttached(HbAttachments.PREGNANCY_DAY);
+		entity.setAttached(HbAttachments.LAST_BIRTH_DAY, Pregnancies.worldDay(server));
 		Sex sex = entity.getRandom().nextBoolean() ? Sex.FEMALE : Sex.MALE;
 		BabyData baby = new BabyData(pregnancy.child(), sex, List.of(entity.getUUID(), pregnancy.otherParent()),
 				List.of(mother.familyName(), pregnancy.otherName()), false);
@@ -44,7 +45,22 @@ public final class Births {
 			give(player, baby);
 			mother.tell(Component.translatable("hearthborn.birth.mother", sexName).withStyle(ChatFormatting.GOLD));
 		} else if (entity.level() instanceof ServerLevel level) {
-			place(level, entity.position(), baby, Component.translatable("hearthborn.birth.default_name").getString());
+			// Une mère PNJ : l'enfant naît à côté d'elle, avec un prénom de sa famille ; les joueurs des deux familles
+			// l'apprennent.
+			String name = Names.random(sex, entity.getRandom());
+			place(level, entity.position().add(0.6, 0, 0.6), baby, name);
+			Component news = Component.translatable("hearthborn.birth.news", mother.familyName(), pregnancy.otherName(),
+					sexName, name).withStyle(ChatFormatting.GOLD);
+			java.util.Set<UUID> told = new java.util.HashSet<>();
+			for (UUID parent : baby.parents()) {
+				for (var player : Relations.familyPlayers(server, parent)) {
+					if (told.add(player.getUUID())) {
+						player.sendSystemMessage(news);
+					}
+				}
+			}
+			mother.tell(news);
+			return;
 		}
 		Relations.find(server, pregnancy.otherParent()).ifPresent(other -> other.tell(
 				Component.translatable("hearthborn.birth.partner", mother.familyName(), sexName).withStyle(ChatFormatting.GOLD)));

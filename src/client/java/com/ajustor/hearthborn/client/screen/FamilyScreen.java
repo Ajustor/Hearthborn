@@ -39,7 +39,7 @@ public class FamilyScreen extends Screen {
 		}).bounds(width / 2 - 154, height - 28, 150, 20).build());
 		ask.active = view.canAskChild();
 		if (!view.canAskChild()) {
-			ask.setTooltip(Tooltip.create(Component.translatable(view.childRefusal(), view.partner())));
+			ask.setTooltip(Tooltip.create(view.childRefusal()));
 		}
 		addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> onClose())
 				.bounds(width / 2 + 4, height - 28, 150, 20).build());
@@ -61,6 +61,9 @@ public class FamilyScreen extends Screen {
 					.append(Component.literal(")").withStyle(ChatFormatting.GRAY));
 		}
 		lines.add(couple);
+		lines.add(view.chest().isEmpty()
+				? Component.translatable("hearthborn.family.no_chest").withStyle(ChatFormatting.DARK_GRAY)
+				: Component.translatable("hearthborn.family.chest", view.chest()).withStyle(ChatFormatting.GRAY));
 		int day = Math.max(view.pregnancyDay(), view.partnerPregnancyDay());
 		if (day > 0) {
 			lines.add(Component.translatable("hearthborn.family.expecting", day).withStyle(ChatFormatting.LIGHT_PURPLE));

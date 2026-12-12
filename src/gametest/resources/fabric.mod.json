@@ -15,7 +15,8 @@
 			"com.ajustor.hearthborn.gametest.DedicatedServerTest",
 			"com.ajustor.hearthborn.gametest.LanguageTest",
 			"com.ajustor.hearthborn.gametest.RaceTest",
-			"com.ajustor.hearthborn.gametest.FamilyTest"
+			"com.ajustor.hearthborn.gametest.FamilyTest",
+			"com.ajustor.hearthborn.gametest.HouseholdTest"
 		],
 		"hearthborn": [
 			"com.ajustor.hearthborn.gametest.testmod.FelinePlugin"
@@ -27,4 +28,4 @@
 	"depends": {
 		"hearthborn": "*"
 	}
-}
+}

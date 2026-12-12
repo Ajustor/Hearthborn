@@ -36,6 +36,26 @@ public final class Hearthborn implements ModInitializer {
 		com.ajustor.hearthborn.registry.HbEntities.register();
 		com.ajustor.hearthborn.network.HbNetwork.register();
 		com.ajustor.hearthborn.network.FamilyNetwork.register();
+		com.ajustor.hearthborn.network.ChildNetwork.register();
+		// Le livre de famille sur un coffre (ou un tonneau) : c'est le coffre du foyer, où les enfants rapportent leurs
+		// récoltes. Avant l'ouverture du coffre.
+		net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+			if (!player.getItemInHand(hand).is(com.ajustor.hearthborn.registry.HbItems.FAMILY_BOOK) || player.isSpectator()) {
+				return net.minecraft.world.InteractionResult.PASS;
+			}
+			var blockEntity = level.getBlockEntity(hit.getBlockPos());
+			if (!(blockEntity instanceof net.minecraft.world.level.block.entity.ChestBlockEntity)
+					&& !(blockEntity instanceof net.minecraft.world.level.block.entity.BarrelBlockEntity)) {
+				return net.minecraft.world.InteractionResult.PASS;
+			}
+			if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+				com.ajustor.hearthborn.data.FamilyData.get(serverLevel.getServer()).setChest(player.getUUID(),
+						net.minecraft.core.GlobalPos.of(level.dimension(), hit.getBlockPos()));
+				player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("hearthborn.family.chest_set",
+						hit.getBlockPos().toShortString()).withStyle(net.minecraft.ChatFormatting.GOLD));
+			}
+			return net.minecraft.world.InteractionResult.SUCCESS;
+		});
 		net.fabricmc.fabric.api.resource.v1.ResourceLoader.get(net.minecraft.server.packs.PackType.SERVER_DATA)
 				.registerReloadListener(id("pregnancy"), new com.ajustor.hearthborn.social.PregnancyDays());
 		com.ajustor.hearthborn.social.Pregnancies.register();

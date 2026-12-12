@@ -60,6 +60,15 @@ public final class HearthbornClient implements ClientModInitializer {
 						context.client().gui.setScreen(new com.ajustor.hearthborn.client.screen.FamilyScreen(payload.view()));
 					}
 				});
+		ClientPlayNetworking.registerGlobalReceiver(com.ajustor.hearthborn.network.ChildNetwork.OpenChildMenu.TYPE,
+				(payload, context) -> {
+					if (context.client().gui.screen() instanceof com.ajustor.hearthborn.client.screen.ChildScreen screen
+							&& screen.entityId() == payload.view().entityId()) {
+						screen.update(payload.view());
+					} else {
+						context.client().gui.setScreen(new com.ajustor.hearthborn.client.screen.ChildScreen(payload.view()));
+					}
+				});
 		ClientPlayNetworking.registerGlobalReceiver(com.ajustor.hearthborn.network.FamilyNetwork.OpenNaming.TYPE,
 				(payload, context) -> context.client().gui.setScreen(
 						new com.ajustor.hearthborn.client.screen.NameBabyScreen(payload.offhand())));

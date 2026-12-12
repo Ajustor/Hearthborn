@@ -5,7 +5,10 @@ import net.minecraft.world.entity.player.Player;
 
 import java.util.EnumSet;
 
-/** Suit le parent le plus proche (un joueur), tant que l'enfant est en mode « suivre ». */
+/**
+ * Suit celui de sa famille qui le lui a demandé, ou à défaut le plus proche des joueurs de sa famille, tant que
+ * l'enfant est en mode « suivre ».
+ */
 public class FollowParentGoal extends Goal {
 	private final HearthbornChild child;
 	private final double speed;
@@ -23,10 +26,16 @@ public class FollowParentGoal extends Goal {
 	}
 
 	private Player nearestParent() {
+		if (child.leader().isPresent()) {
+			Player leader = child.level().getPlayerByUUID(child.leader().get());
+			if (leader != null && !leader.isSpectator()) {
+				return leader;
+			}
+		}
 		Player best = null;
 		double bestDistance = Double.MAX_VALUE;
 		for (Player player : child.level().players()) {
-			if (child.parents().contains(player.getUUID()) && !player.isSpectator()) {
+			if (child.isGuardian(player) && !player.isSpectator()) {
 				double d = child.distanceToSqr(player);
 				if (d < bestDistance) {
 					best = player;

@@ -41,6 +41,12 @@ public final class HbAttachments {
 			.syncWith(com.ajustor.hearthborn.social.PregnancyStatus.STREAM_CODEC, AttachmentSyncPredicate.all())
 			.buildAndRegister(Hearthborn.id("pregnancy_day"));
 
+	/** Le jour du monde de la dernière naissance qu'elle a portée (le délai avant une autre grossesse en part). */
+	public static final AttachmentType<Long> LAST_BIRTH_DAY = AttachmentRegistry.<Long>builder()
+			.persistent(com.mojang.serialization.Codec.LONG)
+			.copyOnDeath()
+			.buildAndRegister(Hearthborn.id("last_birth_day"));
+
 	private HbAttachments() {
 	}
 

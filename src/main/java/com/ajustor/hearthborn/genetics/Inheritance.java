@@ -10,13 +10,22 @@ import java.util.random.RandomGenerator;
 public final class Inheritance {
 	/**
 	 * @param mutationSigma l'écart-type de la mutation des gènes continus (0,05 par défaut ; la consanguinité
-	 *                      l'augmentera).
+	 *                      l'augmente, voir l'appelant).
+	 * @param inbreeding    la consanguinité de l'enfant (0 à 1) : la probabilité que ses deux allèles d'un gène
+	 *                      mendélien soient la copie d'un même allèle ancestral, ce qui fait ressortir les récessifs.
 	 */
-	public record Context(RandomGenerator random, double mutationSigma) {
+	public record Context(RandomGenerator random, double mutationSigma, double inbreeding) {
 		public Context {
 			if (!(mutationSigma >= 0)) {
 				throw new IllegalArgumentException("Écart-type négatif : " + mutationSigma);
 			}
+			if (!(inbreeding >= 0 && inbreeding <= 1)) {
+				throw new IllegalArgumentException("Consanguinité hors de [0, 1] : " + inbreeding);
+			}
+		}
+
+		public Context(RandomGenerator random, double mutationSigma) {
+			this(random, mutationSigma, 0);
 		}
 	}
 
@@ -63,7 +72,7 @@ public final class Inheritance {
 			return blend(ca, cb, context);
 		}
 		if (a instanceof GeneValue.Alleles aa && b instanceof GeneValue.Alleles ab) {
-			return mendel(aa, ab, context.random());
+			return mendel(aa, ab, context);
 		}
 		// Deux catégories, ou deux sortes différentes sous le même identifiant (données abîmées) : un parent au hasard.
 		return context.random().nextBoolean() ? a : b;
@@ -75,6 +84,20 @@ public final class Inheritance {
 		double t = random.nextDouble();
 		double epsilon = random.nextGaussian() * context.mutationSigma();
 		return GeneValue.Continuous.clamped(a.value() + t * (b.value() - a.value()) + epsilon);
+	}
+
+	/**
+	 * Mendel, avec la consanguinité : avec la probabilité {@code inbreeding}, les deux allèles de l'enfant sont la
+	 * copie d'un seul (identiques par descendance) ; sinon chaque parent transmet un des siens.
+	 */
+	public static GeneValue.Alleles mendel(GeneValue.Alleles a, GeneValue.Alleles b, Context context) {
+		RandomGenerator random = context.random();
+		if (context.inbreeding() > 0 && random.nextDouble() < context.inbreeding()) {
+			GeneValue.Alleles parent = random.nextBoolean() ? a : b;
+			boolean allele = random.nextBoolean() ? parent.first() : parent.second();
+			return new GeneValue.Alleles(allele, allele);
+		}
+		return mendel(a, b, random);
 	}
 
 	/** Chaque parent transmet un de ses deux allèles, au hasard. */

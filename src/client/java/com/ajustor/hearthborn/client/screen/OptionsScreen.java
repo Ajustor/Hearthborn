@@ -32,8 +32,13 @@ public class OptionsScreen extends Screen {
 					ModLanguage.apply();
 					rebuildWidgets();
 				}));
+		addRenderableWidget(CycleButton.onOffBuilder(config.hidePregnantChestplate)
+				.create(x, y + 24, W, 20, Component.translatable("options.hearthborn.hide_chestplate"), (b, value) -> {
+					config.hidePregnantChestplate = value;
+					ClientConfig.save();
+				}));
 		addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> onClose())
-				.bounds(width / 2 - 75, Math.min(y + 40, height - 26), 150, 20).build());
+				.bounds(width / 2 - 75, Math.min(y + 64, height - 26), 150, 20).build());
 	}
 
 	private static Component languageName(String code) {

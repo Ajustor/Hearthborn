@@ -1,5 +1,10 @@
 {
 	"day": 4,
 	"message": "hearthborn.pregnancy.day.4",
-	"effects": []
+	"effects": [],
+	"craving": {
+		"foods": ["minecraft:apple", "minecraft:bread", "minecraft:carrot", "minecraft:baked_potato", "minecraft:melon_slice",
+			"minecraft:sweet_berries", "minecraft:cookie", "minecraft:pumpkin_pie", "minecraft:cooked_salmon", "minecraft:cooked_beef"],
+		"reward": { "effect": "minecraft:regeneration", "duration": 200, "amplifier": 0 }
+	}
 }

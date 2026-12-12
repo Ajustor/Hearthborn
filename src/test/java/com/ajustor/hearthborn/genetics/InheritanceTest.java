@@ -86,6 +86,18 @@ class InheritanceTest {
 	}
 
 	@Test
+	void inbreedingBringsOutRecessives() {
+		RandomGeneratorCounter counts = new RandomGeneratorCounter();
+		var context = new Inheritance.Context(new SplittableRandom(13), 0.05, 0.25);
+		for (int i = 0; i < 40_000; i++) {
+			counts.add(Inheritance.mendel(GeneValue.Alleles.CARRIER, GeneValue.Alleles.CARRIER, context));
+		}
+		// F = 1/4 : aa = (1 − F)/4 + F/2 = 0,3125 (au lieu de 0,25) ; les porteurs Aa se raréfient d'autant.
+		assertEquals(0.3125, counts.ratio("aa"), 0.01);
+		assertEquals(0.375, counts.ratio("Aa"), 0.01);
+	}
+
+	@Test
 	void startingAlleleFrequencyIsHonoured() {
 		Gene gene = new Gene.MendelianGene("test:trait", 0.3);
 		var random = new SplittableRandom(5);

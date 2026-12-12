@@ -14,6 +14,14 @@ public final class HearthbornEvents {
 				}
 			});
 
+	/** Un enfant de Hearthborn atteint l'âge adulte. */
+	public static final Event<CameOfAge> CAME_OF_AGE = EventFactory.createArrayBacked(CameOfAge.class,
+			listeners -> human -> {
+				for (CameOfAge listener : listeners) {
+					listener.onCameOfAge(human);
+				}
+			});
+
 	/** Un enfant est né (ou a été adopté : {@code adopted}), ses parents présents à côté. */
 	public static final Event<ChildBorn> CHILD_BORN = EventFactory.createArrayBacked(ChildBorn.class,
 			listeners -> (child, parents, adopted) -> {
@@ -44,6 +52,11 @@ public final class HearthbornEvents {
 	}
 
 	@FunctionalInterface
+	/** Un enfant devient adulte. */
+	public interface CameOfAge {
+		void onCameOfAge(HearthbornHuman human);
+	}
+
 	public interface LookChanged {
 		void onLookChanged(HearthbornHuman human);
 	}

@@ -39,7 +39,7 @@ public class AdoptionPapersItem extends Item {
 			Relations.enroll(server.getServer(), Humans.of(player).orElseThrow());
 			List<UUID> parents = new ArrayList<>(List.of(player.getUUID()));
 			List<String> names = new ArrayList<>(List.of(player.getName().getString()));
-			tree.partner(player.getUUID()).filter(p -> tree.married(player.getUUID(), p)).ifPresent(p -> {
+			tree.partner(player.getUUID()).filter(p -> tree.together(player.getUUID(), p)).ifPresent(p -> {
 				parents.add(p);
 				names.add(tree.get(p).map(com.ajustor.hearthborn.family.Person::name).orElse("?"));
 			});

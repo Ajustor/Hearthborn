@@ -21,6 +21,9 @@ public final class ClientConfig {
 	 */
 	public String language = "auto";
 
+	/** Le plastron d'une future mère s'efface à partir du jour 5 (sinon il reste, par-dessus le ventre). */
+	public boolean hidePregnantChestplate = true;
+
 	public static ClientConfig get() {
 		return instance;
 	}

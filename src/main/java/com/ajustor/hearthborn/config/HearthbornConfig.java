@@ -38,6 +38,30 @@ public final class HearthbornConfig {
 	public double daysPerStage = 4;
 	/** Les enfants meurent pour de bon ; sinon ils reviennent chez eux, soignés. */
 	public boolean childPermadeath = false;
+	/** Le délai entre une naissance et la grossesse suivante de la même mère, en jours du monde. */
+	public int pregnancyCooldownDays = 2;
+
+	/**
+	 * La parenté (coefficient de Malécot) à partir de laquelle deux humains ne peuvent plus se fréquenter : 0,0625
+	 * (1/16) exclut les cousins germains, 0,125 les autorise, 1 n'exclut plus que la famille proche (parents, enfants,
+	 * frères et sœurs, demi-frères et demi-sœurs, toujours exclus).
+	 */
+	public double maxKinship = 0.0625;
+	/** La consanguinité d'un enfant fait ressortir les traits récessifs et augmente la mutation. */
+	public boolean inbreedingEffects = true;
+	/** La mutation d'un enfant consanguin : écart-type × (1 + facteur × consanguinité). */
+	public double inbreedingMutationFactor = 4;
+
+	/** Les adultes PNJ célibataires qui se côtoient se fréquentent, se fiancent puis se marient d'eux-mêmes. */
+	public boolean spontaneousCouples = true;
+	/** La distance (en blocs) à laquelle deux PNJ se côtoient. */
+	public int courtshipRadius = 12;
+	/** Chaque jour où un couple marié de PNJ se côtoie, la chance qu'ils attendent un enfant. */
+	public double npcChildChancePerDay = 0.35;
+	/** Le nombre d'enfants au-delà duquel un couple de PNJ n'en a plus d'eux-mêmes. */
+	public int maxNpcChildrenPerCouple = 3;
+	/** Au-delà de ce nombre d'enfants de Hearthborn dans un monde, les couples de PNJ n'en ont plus d'eux-mêmes. */
+	public int maxNpcPopulation = 48;
 
 	private static Map<String, Double> defaults() {
 		Map<String, Double> map = new LinkedHashMap<>();

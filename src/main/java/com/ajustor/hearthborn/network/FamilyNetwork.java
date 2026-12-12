@@ -42,7 +42,7 @@ public final class FamilyNetwork {
 
 	/** Ce que le livre de famille montre au joueur. */
 	public record FamilyView(String self, String partner, String stage, List<Member> members, int pregnancyDay,
-			int partnerPregnancyDay, String childRefusal) {
+			int partnerPregnancyDay, net.minecraft.network.chat.Component childRefusal, String chest) {
 		static final Codec<FamilyView> CODEC = RecordCodecBuilder.create(i -> i.group(
 				Codec.STRING.fieldOf("self").forGetter(FamilyView::self),
 				Codec.STRING.fieldOf("partner").forGetter(FamilyView::partner),
@@ -50,12 +50,13 @@ public final class FamilyNetwork {
 				Member.CODEC.listOf().fieldOf("members").forGetter(FamilyView::members),
 				Codec.INT.fieldOf("pregnancy_day").forGetter(FamilyView::pregnancyDay),
 				Codec.INT.fieldOf("partner_pregnancy_day").forGetter(FamilyView::partnerPregnancyDay),
-				Codec.STRING.fieldOf("child_refusal").forGetter(FamilyView::childRefusal)
+				net.minecraft.network.chat.ComponentSerialization.CODEC.fieldOf("child_refusal").forGetter(FamilyView::childRefusal),
+				Codec.STRING.fieldOf("chest").forGetter(FamilyView::chest)
 		).apply(i, FamilyView::new));
 
 		/** Le couple peut demander un enfant (le serveur vérifie de nouveau). */
 		public boolean canAskChild() {
-			return childRefusal.isEmpty();
+			return childRefusal.getString().isEmpty();
 		}
 	}
 
@@ -149,18 +150,18 @@ public final class FamilyNetwork {
 			}
 		}
 		Optional<HearthbornHuman> partner = partner(player);
-		String refusal;
-		if (!tree.married(id, partnerId.orElse(id))) {
-			refusal = "hearthborn.family.refusal.not_married";
+		net.minecraft.network.chat.Component refusal;
+		if (partnerId.isEmpty() || !tree.together(id, partnerId.get())) {
+			refusal = net.minecraft.network.chat.Component.translatable("hearthborn.family.refusal.no_couple");
 		} else if (partner.isEmpty()) {
-			refusal = "hearthborn.family.partner_away";
+			refusal = net.minecraft.network.chat.Component.translatable("hearthborn.family.partner_away");
 		} else {
-			refusal = Pregnancies.refusal(self, partner.get())
-					.map(c -> c.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t ? t.getKey() : "")
-					.orElse("");
+			refusal = Pregnancies.refusal(server, self, partner.get()).orElse(net.minecraft.network.chat.Component.empty());
 		}
+		String chest = com.ajustor.hearthborn.data.FamilyData.get(server).chest(id)
+				.map(pos -> pos.pos().toShortString()).orElse("");
 		return new FamilyView(self.familyName(), partnerName, tree.stage(id).id(), members,
-				self.pregnancyDay(), partner.map(HearthbornHuman::pregnancyDay).orElse(0), refusal);
+				self.pregnancyDay(), partner.map(HearthbornHuman::pregnancyDay).orElse(0), refusal, chest);
 	}
 
 	public static void showFamily(ServerPlayer player) {

@@ -24,7 +24,8 @@ import java.util.Optional;
  *   "effects": [ { "effect": "minecraft:mining_fatigue", "duration": 2400, "amplifier": 0, "when": "morning" } ] }
  * }</pre>
  * {@code when} : {@code morning} (au lever du jour), {@code always} (tout le jour), {@code sprinting} (en courant),
- * {@code wake} (au réveil). Plusieurs fichiers pour un même jour s'ajoutent (un mod compagnon peut en ajouter) ; un
+ * {@code wake} (au réveil). Une envie : {@code "craving": { "foods": ["minecraft:apple", ...], "reward": {effet} }}
+ * — au matin, un de ces aliments au hasard ; le manger ce jour-là donne l'effet. Plusieurs fichiers pour un même jour s'ajoutent (un mod compagnon peut en ajouter) ; un
  * data pack remplace ou vide celui de Hearthborn en reprenant son chemin. Un fichier invalide est ignoré.
  */
 public final class PregnancyDays extends SimpleReloadListener<List<PregnancyDays.Day>> {
@@ -46,12 +47,22 @@ public final class PregnancyDays extends SimpleReloadListener<List<PregnancyDays
 		).apply(i, Effect::new));
 	}
 
-	public record Day(int day, Optional<String> message, Optional<Identifier> particle, List<Effect> effects) {
+	/** Une envie : un de ces aliments, et ce que donne le manger. */
+	public record Craving(List<Identifier> foods, Effect reward) {
+		static final Codec<Craving> CODEC = RecordCodecBuilder.create(i -> i.group(
+				Identifier.CODEC.listOf().fieldOf("foods").forGetter(Craving::foods),
+				Effect.CODEC.fieldOf("reward").forGetter(Craving::reward)
+		).apply(i, Craving::new));
+	}
+
+	public record Day(int day, Optional<String> message, Optional<Identifier> particle, List<Effect> effects,
+			Optional<Craving> craving) {
 		static final Codec<Day> CODEC = RecordCodecBuilder.create(i -> i.group(
 				Codec.INT.fieldOf("day").forGetter(Day::day),
 				Codec.STRING.optionalFieldOf("message").forGetter(Day::message),
 				Identifier.CODEC.optionalFieldOf("particle").forGetter(Day::particle),
-				Effect.CODEC.listOf().optionalFieldOf("effects", List.of()).forGetter(Day::effects)
+				Effect.CODEC.listOf().optionalFieldOf("effects", List.of()).forGetter(Day::effects),
+				Craving.CODEC.optionalFieldOf("craving").forGetter(Day::craving)
 		).apply(i, Day::new));
 	}
 

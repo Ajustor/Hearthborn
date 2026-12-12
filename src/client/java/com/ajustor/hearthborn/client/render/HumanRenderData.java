@@ -47,7 +47,7 @@ public final class HumanRenderData {
 		int day = status == null ? 0 : status.day();
 		float belly = status == null ? 0 : belly(day, status.total());
 		state.setData(BELLY, belly > 0 ? belly : null);
-		if (day >= HIDE_CHESTPLATE_DAY) {
+		if (day >= HIDE_CHESTPLATE_DAY && com.ajustor.hearthborn.client.config.ClientConfig.get().hidePregnantChestplate) {
 			state.chestEquipment = ItemStack.EMPTY;
 		}
 	}
