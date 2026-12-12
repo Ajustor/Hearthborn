@@ -49,7 +49,9 @@ public final class Inheritance {
 			Optional<GeneValue> va = a.get(id);
 			Optional<GeneValue> vb = b.get(id);
 			GeneValue value;
-			if (gene.isPresent()) {
+			if (gene.isPresent() && registry.disabled(id)) {
+				value = GeneRegistry.neutral(gene.get(), context.random());
+			} else if (gene.isPresent()) {
 				GeneValue pa = va.orElseGet(() -> gene.get().random(context.random()));
 				GeneValue pb = vb.orElseGet(() -> gene.get().random(context.random()));
 				value = gene.get().inherit(pa, pb, context);

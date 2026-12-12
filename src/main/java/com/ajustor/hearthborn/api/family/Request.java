@@ -8,7 +8,7 @@ public enum Request {
 	ENGAGE,
 	/** Se marier (alliance). */
 	MARRY,
-	/** Avoir un enfant (couple marié). */
+	/** Avoir un enfant (un couple, marié ou non). */
 	CHILD;
 
 	public String id() {

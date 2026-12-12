@@ -86,6 +86,23 @@ class InheritanceTest {
 	}
 
 	@Test
+	void disabledGenesAreNeutralForNewcomersAndNewborns() {
+		GeneRegistry registry = new GeneRegistry();
+		BaseGenes.register(registry, id -> 1.0);
+		registry.setDisabled(java.util.Set.of(BaseGenes.FERTILITY, BaseGenes.HEIGHT));
+		java.util.SplittableRandom random = new java.util.SplittableRandom(3);
+		Genome newcomer = registry.randomGenome(random);
+		assertFalse(newcomer.expressesRecessive(BaseGenes.FERTILITY));
+		assertTrue(newcomer.expressesRecessive(BaseGenes.LEFT_HANDED));
+		assertEquals(0.5, newcomer.continuous(BaseGenes.HEIGHT, 0));
+		// Deux parents porteurs (d'avant la désactivation) : l'enfant ne l'est plus.
+		Genome carrier = newcomer.with(BaseGenes.FERTILITY, new GeneValue.Alleles(false, false));
+		Genome child = Inheritance.cross(carrier, carrier, registry, new Inheritance.Context(random, 0.05));
+		assertEquals(new GeneValue.Alleles(true, true), child.get(BaseGenes.FERTILITY).orElseThrow());
+		assertTrue(child.expressesRecessive(BaseGenes.LEFT_HANDED));
+	}
+
+	@Test
 	void inbreedingBringsOutRecessives() {
 		RandomGeneratorCounter counts = new RandomGeneratorCounter();
 		var context = new Inheritance.Context(new SplittableRandom(13), 0.05, 0.25);

@@ -1,0 +1,14 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"category": "misc",
+	"ingredients": [
+		"#minecraft:small_flowers",
+		"#minecraft:small_flowers",
+		"#minecraft:small_flowers",
+		"minecraft:string"
+	],
+	"result": {
+		"id": "hearthborn:bouquet",
+		"count": 1
+	}
+}

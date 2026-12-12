@@ -20,6 +20,7 @@ public final class HbGenes {
 
 	public static void register() {
 		BaseGenes.register(REGISTRY, HearthbornConfig.get()::recessiveFrequency);
+		REGISTRY.setDisabled(java.util.Set.copyOf(HearthbornConfig.get().disabledGenes));
 		REGISTRY.register(new com.ajustor.hearthborn.race.RaceGene(com.ajustor.hearthborn.race.RaceStore.SERVER));
 		// À la venue d'un joueur : un génome tiré au hasard s'il n'en a pas, complété si un mod a ajouté des gènes.
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->

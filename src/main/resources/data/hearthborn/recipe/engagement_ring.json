@@ -1,0 +1,17 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": [
+		" D ",
+		"N N",
+		" N "
+	],
+	"key": {
+		"D": "minecraft:diamond",
+		"N": "minecraft:gold_nugget"
+	},
+	"result": {
+		"id": "hearthborn:engagement_ring",
+		"count": 1
+	}
+}

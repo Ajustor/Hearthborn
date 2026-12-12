@@ -1,0 +1,12 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"category": "misc",
+	"ingredients": [
+		"minecraft:book",
+		"#minecraft:saplings"
+	],
+	"result": {
+		"id": "hearthborn:family_book",
+		"count": 1
+	}
+}

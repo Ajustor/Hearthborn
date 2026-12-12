@@ -206,6 +206,14 @@ public class HouseholdTest implements FabricClientGameTest {
 				});
 				context.waitTicks(10);
 				check(server.computeOnServer(s -> named(s, "Lina").adult()), "Lina n'est pas adulte");
+				// Les objets du mod se fabriquent en survie.
+				List<String> missing = server.computeOnServer(s -> List.of("mirror", "bouquet", "engagement_ring", "wedding_ring",
+						"family_book", "adoption_papers", "divorce_papers").stream()
+						.filter(n -> s.getRecipeManager().byKey(net.minecraft.resources.ResourceKey.create(
+								net.minecraft.core.registries.Registries.RECIPE,
+								net.minecraft.resources.Identifier.fromNamespaceAndPath("hearthborn", n))).isEmpty())
+						.toList());
+				check(missing.isEmpty(), "Recettes absentes : " + missing);
 
 				// La consanguinité : frère et sœur refusés.
 				String siblings = server.computeOnServer(s -> Relations.refusal(s, named(s, "Lina"), named(s, "Hugo"),

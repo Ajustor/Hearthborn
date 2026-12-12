@@ -1,0 +1,18 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": [
+		"I",
+		"G",
+		"S"
+	],
+	"key": {
+		"I": "minecraft:iron_ingot",
+		"G": "minecraft:glass_pane",
+		"S": "minecraft:stick"
+	},
+	"result": {
+		"id": "hearthborn:mirror",
+		"count": 1
+	}
+}

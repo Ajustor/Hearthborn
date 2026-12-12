@@ -3,11 +3,17 @@
 	"id": "hearthborn",
 	"version": "${version}",
 	"name": "Hearthborn",
-	"description": "Customisable player bodies, marriage between players, and children who inherit a visible genome from both parents. / Des joueurs personnalisables, le mariage entre joueurs et des enfants qui héritent du génome de leurs deux parents.",
+	"description": "Customisable humans, couples and families: children inherit a visible genome from both parents, grow up, help at home and start families of their own. / Des humains personnalisables, des couples et des familles : les enfants héritent du génome de leurs deux parents, grandissent, aident au foyer et fondent leur propre famille.",
 	"authors": [
 		"Ajustor"
 	],
-	"license": "All-Rights-Reserved",
+	"contact": {
+		"homepage": "https://github.com/Ajustor/Hearthborn",
+		"sources": "https://github.com/Ajustor/Hearthborn",
+		"issues": "https://github.com/Ajustor/Hearthborn/issues"
+	},
+	"license": "MIT",
+	"icon": "assets/hearthborn/icon.png",
 	"environment": "*",
 	"entrypoints": {
 		"main": [

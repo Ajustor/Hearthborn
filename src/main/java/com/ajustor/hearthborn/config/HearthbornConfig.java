@@ -28,6 +28,14 @@ public final class HearthbornConfig {
 	 */
 	public Map<String, Double> recessiveFrequencies = defaults();
 
+	/**
+	 * Les gènes désactivés (identifiants, ceux de Hearthborn comme ceux des mods compagnons) : les nouveaux venus et
+	 * les nouveau-nés reçoivent leur valeur neutre (0,5 pour un gène continu, aucun trait récessif pour un gène
+	 * mendélien). Les génomes existants ne changent pas. Exemple : {@code ["hearthborn:fertility"]} pour que plus
+	 * personne ne naisse infertile.
+	 */
+	public java.util.List<String> disabledGenes = new java.util.ArrayList<>();
+
 	/** La durée d'une grossesse, en jours du monde (le compteur avance même quand la future mère est absente). */
 	public int pregnancyDays = 9;
 	/** L'heure de la naissance, le dernier jour (en ticks après le lever du soleil : 6000 = midi). */
@@ -91,6 +99,9 @@ public final class HearthbornConfig {
 			}
 		}
 		instance = loaded != null ? loaded : new HearthbornConfig();
+		if (instance.disabledGenes == null) {
+			instance.disabledGenes = new java.util.ArrayList<>();
+		}
 		if (instance.recessiveFrequencies == null) {
 			instance.recessiveFrequencies = defaults();
 		}
