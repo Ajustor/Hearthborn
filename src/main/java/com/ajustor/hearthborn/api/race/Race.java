@@ -38,6 +38,16 @@ public record Race(String id, Map<String, Range> bounds, Map<String, GeneValue> 
 		return new Race(newId, bounds, fixed, skinPalette, bodyParts, layers, dominance, selectable);
 	}
 
+	/**
+	 * La taille de la race, en échelle du corps (1 : la taille vanilla ; possible de 0,75 à 1,15) : borne le gène de
+	 * taille. Un nain : {@code withHeight(0.75, 0.87)}.
+	 */
+	public Race withHeight(double minScale, double maxScale) {
+		return withBounds(com.ajustor.hearthborn.genetics.BaseGenes.HEIGHT,
+				com.ajustor.hearthborn.genetics.BaseGenes.heightGene(minScale),
+				com.ajustor.hearthborn.genetics.BaseGenes.heightGene(maxScale));
+	}
+
 	public Race withBounds(String gene, double min, double max) {
 		var map = new java.util.HashMap<>(bounds);
 		map.put(gene, new Range(min, max));

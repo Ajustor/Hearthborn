@@ -28,9 +28,17 @@ class PhenotypeAndEditTest {
 	}
 
 	@Test
-	void scaleSpansBriefRange() {
-		assertEquals(0.85, Phenotype.of(with(BaseGenes.HEIGHT, 0)).scale(), 1e-9);
-		assertEquals(1.10, Phenotype.of(with(BaseGenes.HEIGHT, 1)).scale(), 1e-9);
+	void scaleSpansRaceRange() {
+		assertEquals(0.75, Phenotype.of(with(BaseGenes.HEIGHT, 0)).scale(), 1e-9);
+		assertEquals(1.15, Phenotype.of(with(BaseGenes.HEIGHT, 1)).scale(), 1e-9);
+	}
+
+	@Test
+	void raceHeightBoundsGiveTheirScales() {
+		var human = com.ajustor.hearthborn.race.RaceStore.HUMAN.bounds().get(BaseGenes.HEIGHT);
+		assertEquals(0.85, Phenotype.of(with(BaseGenes.HEIGHT, human.min())).scale(), 1e-9);
+		assertEquals(1.10, Phenotype.of(with(BaseGenes.HEIGHT, human.max())).scale(), 1e-9);
+		assertEquals(0.0, BaseGenes.heightGene(0.5), 1e-9);
 	}
 
 	@Test

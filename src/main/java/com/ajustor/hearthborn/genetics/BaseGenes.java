@@ -18,6 +18,18 @@ public final class BaseGenes {
 	/** aa : infertile. */
 	public static final String FERTILITY = "hearthborn:fertility";
 
+	/**
+	 * La taille (échelle du corps) aux deux bouts du gène {@link #HEIGHT}. Large, pour que les races puissent être plus
+	 * petites ou plus grandes que l'humain : l'humain lui-même est borné à 0,85–1,10.
+	 */
+	public static final double MIN_SCALE = 0.75;
+	public static final double MAX_SCALE = 1.15;
+
+	/** La valeur du gène {@link #HEIGHT} qui donne cette échelle (ramenée dans 0–1). */
+	public static double heightGene(double scale) {
+		return Math.clamp((scale - MIN_SCALE) / (MAX_SCALE - MIN_SCALE), 0.0, 1.0);
+	}
+
 	private BaseGenes() {
 	}
 

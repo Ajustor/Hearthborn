@@ -11,8 +11,8 @@ public record Phenotype(int skin, int hair, int eyes, int otherEye, int face, do
 		boolean leftHanded) {
 	/** Le nombre de visages proposés. */
 	public static final int FACES = 4;
-	public static final double MIN_SCALE = 0.85;
-	public static final double MAX_SCALE = 1.10;
+	public static final double MIN_SCALE = BaseGenes.MIN_SCALE;
+	public static final double MAX_SCALE = BaseGenes.MAX_SCALE;
 
 	private static final int[] SKIN = {0xF7DCC8, 0xEDC1A0, 0xD9A07A, 0xB57A52, 0x8C5A38, 0x623C24, 0x3E261A};
 	private static final int[] HAIR = {0xEAD290, 0xC9A05A, 0x8A5E34, 0x5A3A22, 0x2E201A, 0x16110F};

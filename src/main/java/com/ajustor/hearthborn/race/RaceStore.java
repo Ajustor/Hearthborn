@@ -17,6 +17,9 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * lui a envoyées. Le code client ne lit jamais le magasin du serveur.
  */
 public final class RaceStore {
+	/** L'humain : la race par défaut, de 0,85 à 1,10 de taille. */
+	public static final Race HUMAN = Race.of(HearthbornApi.HUMAN).withHeight(0.85, 1.10);
+
 	/** Les races, hybrides et contraintes déclarés en code par les plugins (les deux côtés les déclarent). */
 	public static final Map<String, Race> CODE = new LinkedHashMap<>();
 	public static final Map<String, String> HYBRIDS = new LinkedHashMap<>();
@@ -25,7 +28,7 @@ public final class RaceStore {
 	public static final RaceStore SERVER = new RaceStore();
 	public static final RaceStore CLIENT = new RaceStore();
 
-	private volatile Map<String, Race> races = Map.of(HearthbornApi.HUMAN, Race.of(HearthbornApi.HUMAN));
+	private volatile Map<String, Race> races = Map.of(HearthbornApi.HUMAN, HUMAN);
 
 	public static String pair(String a, String b) {
 		return a.compareTo(b) <= 0 ? a + "|" + b : b + "|" + a;
@@ -33,7 +36,7 @@ public final class RaceStore {
 
 	public void replace(Collection<Race> all) {
 		Map<String, Race> map = new LinkedHashMap<>();
-		map.put(HearthbornApi.HUMAN, Race.of(HearthbornApi.HUMAN));
+		map.put(HearthbornApi.HUMAN, HUMAN);
 		for (Race race : all) {
 			map.put(race.id(), race);
 		}

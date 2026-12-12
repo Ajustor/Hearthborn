@@ -38,7 +38,7 @@ public final class HbPlugins {
 				RaceStore.CONSTRAINTS.add(constraint);
 			}
 		};
-		registrar.race(Race.of(HearthbornApi.HUMAN));
+		registrar.race(RaceStore.HUMAN);
 		for (EntrypointContainer<HearthbornPlugin> container : FabricLoader.getInstance()
 				.getEntrypointContainers(HearthbornApi.ENTRYPOINT, HearthbornPlugin.class)) {
 			String mod = container.getProvider().getMetadata().getId();
