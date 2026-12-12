@@ -1,0 +1,21 @@
+{
+	"schemaVersion": 1,
+	"id": "hearthborn-gametest",
+	"version": "1.0.0",
+	"name": "Hearthborn game tests",
+	"environment": "*",
+	"entrypoints": {
+		"client": [
+			"com.ajustor.hearthborn.gametest.MuteDuringTests"
+		],
+		"fabric-client-gametest": [
+			"com.ajustor.hearthborn.gametest.GenomeSyncTest",
+			"com.ajustor.hearthborn.gametest.AppearanceTest",
+			"com.ajustor.hearthborn.gametest.DedicatedServerTest",
+			"com.ajustor.hearthborn.gametest.LanguageTest"
+		]
+	},
+	"depends": {
+		"hearthborn": "*"
+	}
+}

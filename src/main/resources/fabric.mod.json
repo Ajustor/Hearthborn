@@ -1,0 +1,38 @@
+{
+	"schemaVersion": 1,
+	"id": "hearthborn",
+	"version": "${version}",
+	"name": "Hearthborn",
+	"description": "Customisable player bodies, marriage between players, and children who inherit a visible genome from both parents. / Des joueurs personnalisables, le mariage entre joueurs et des enfants qui héritent du génome de leurs deux parents.",
+	"authors": [
+		"Ajustor"
+	],
+	"license": "All-Rights-Reserved",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.ajustor.hearthborn.Hearthborn"
+		],
+		"client": [
+			"com.ajustor.hearthborn.client.HearthbornClient"
+		],
+		"modmenu": [
+			"com.ajustor.hearthborn.client.config.ModMenuIntegration"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.19.3",
+		"minecraft": "${minecraft}",
+		"java": ">=25",
+		"fabric-api": ">=0.163.0"
+	},
+	"mixins": [
+		{
+			"config": "hearthborn.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"suggests": {
+		"modmenu": "*"
+	}
+}
