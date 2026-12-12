@@ -14,6 +14,23 @@ import java.util.function.Function;
 
 public final class HbItems {
 	public static final Item MIRROR = register("mirror", MirrorItem::new, new Item.Properties().stacksTo(1));
+	public static final Item BOUQUET = register("bouquet",
+			p -> new com.ajustor.hearthborn.item.ProposalItem(p, com.ajustor.hearthborn.api.family.Request.COURT, true),
+			new Item.Properties().stacksTo(16));
+	public static final Item ENGAGEMENT_RING = register("engagement_ring",
+			p -> new com.ajustor.hearthborn.item.ProposalItem(p, com.ajustor.hearthborn.api.family.Request.ENGAGE, false),
+			new Item.Properties().stacksTo(1));
+	public static final Item WEDDING_RING = register("wedding_ring",
+			p -> new com.ajustor.hearthborn.item.ProposalItem(p, com.ajustor.hearthborn.api.family.Request.MARRY, false),
+			new Item.Properties().stacksTo(1));
+	public static final Item DIVORCE_PAPERS = register("divorce_papers",
+			com.ajustor.hearthborn.item.DivorcePapersItem::new, new Item.Properties().stacksTo(16));
+	public static final Item FAMILY_BOOK = register("family_book",
+			com.ajustor.hearthborn.item.FamilyBookItem::new, new Item.Properties().stacksTo(1));
+	public static final Item ADOPTION_PAPERS = register("adoption_papers",
+			com.ajustor.hearthborn.item.AdoptionPapersItem::new, new Item.Properties().stacksTo(16));
+	public static final Item BABY = register("baby", com.ajustor.hearthborn.item.BabyItem::new,
+			new Item.Properties().stacksTo(1));
 
 	private HbItems() {
 	}
@@ -24,6 +41,14 @@ public final class HbItems {
 	}
 
 	public static void register() {
-		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(output -> output.accept(MIRROR));
+		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(output -> {
+			output.accept(MIRROR);
+			output.accept(BOUQUET);
+			output.accept(ENGAGEMENT_RING);
+			output.accept(WEDDING_RING);
+			output.accept(DIVORCE_PAPERS);
+			output.accept(FAMILY_BOOK);
+			output.accept(ADOPTION_PAPERS);
+		});
 	}
 }

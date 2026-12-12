@@ -1,0 +1,12 @@
+{
+	"day": 1,
+	"message": "hearthborn.pregnancy.day.1",
+	"effects": [
+		{
+			"effect": "minecraft:nausea",
+			"duration": 200,
+			"amplifier": 0,
+			"when": "morning"
+		}
+	]
+}

@@ -31,8 +31,28 @@ public final class Hearthborn implements ModInitializer {
 		com.ajustor.hearthborn.registry.HbPlugins.load();
 		net.fabricmc.fabric.api.resource.v1.ResourceLoader.get(net.minecraft.server.packs.PackType.SERVER_DATA)
 				.registerReloadListener(id("races"), new com.ajustor.hearthborn.race.RaceDataLoader());
+		com.ajustor.hearthborn.registry.HbComponents.register();
 		com.ajustor.hearthborn.registry.HbItems.register();
+		com.ajustor.hearthborn.registry.HbEntities.register();
 		com.ajustor.hearthborn.network.HbNetwork.register();
+		com.ajustor.hearthborn.network.FamilyNetwork.register();
+		net.fabricmc.fabric.api.resource.v1.ResourceLoader.get(net.minecraft.server.packs.PackType.SERVER_DATA)
+				.registerReloadListener(id("pregnancy"), new com.ajustor.hearthborn.social.PregnancyDays());
+		com.ajustor.hearthborn.social.Pregnancies.register();
+		// Les enfants ne meurent pas pour de bon, sauf si le serveur le veut : ils reviennent chez eux.
+		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> {
+			if (entity instanceof com.ajustor.hearthborn.child.HearthbornChild child && !HearthbornConfig.get().childPermadeath
+					&& entity.level() instanceof net.minecraft.server.level.ServerLevel level
+					&& !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+				child.comeHome(level);
+				return false;
+			}
+			return true;
+		});
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			com.ajustor.hearthborn.social.Relations.clear();
+			com.ajustor.hearthborn.social.Pregnancies.clear();
+		});
 		CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) ->
 				HearthbornCommand.register(dispatcher));
 	}

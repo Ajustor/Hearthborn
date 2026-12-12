@@ -37,6 +37,11 @@ public final class HbPlugins {
 			public void constraint(EditorConstraint constraint) {
 				RaceStore.CONSTRAINTS.add(constraint);
 			}
+
+			@Override
+			public void childSpawner(com.ajustor.hearthborn.api.family.ChildSpawner spawner) {
+				com.ajustor.hearthborn.child.Children.SPAWNERS.add(spawner);
+			}
 		};
 		registrar.race(RaceStore.HUMAN);
 		for (EntrypointContainer<HearthbornPlugin> container : FabricLoader.getInstance()

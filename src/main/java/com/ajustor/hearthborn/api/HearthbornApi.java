@@ -56,5 +56,19 @@ public final class HearthbornApi {
 
 		/** Change la race d'un humain (serveur) : ses gènes sont ramenés dans les bornes de la nouvelle race. */
 		void setRace(LivingEntity entity, String raceId);
+
+		/** Le jour de grossesse d'un humain (1 au premier jour), ou 0 s'il n'attend pas d'enfant. */
+		int pregnancyDay(LivingEntity entity);
+
+		/** Le ou la partenaire d'un humain (serveur), et où en est leur relation. */
+		Optional<java.util.UUID> partner(LivingEntity entity);
+
+		Optional<com.ajustor.hearthborn.api.family.Request> stage(LivingEntity entity);
+
+		/**
+		 * Demande quelque chose à un autre humain, comme les objets de Hearthborn le font (serveur) : les règles sont
+		 * vérifiées, puis {@link HearthbornHuman#consent} de {@code to} décide.
+		 */
+		void propose(HearthbornHuman from, HearthbornHuman to, com.ajustor.hearthborn.api.family.Request request);
 	}
 }

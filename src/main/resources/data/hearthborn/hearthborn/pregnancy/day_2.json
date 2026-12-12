@@ -1,0 +1,12 @@
+{
+	"day": 2,
+	"message": "hearthborn.pregnancy.day.2",
+	"effects": [
+		{
+			"effect": "minecraft:hunger",
+			"duration": 1200,
+			"amplifier": 0,
+			"when": "morning"
+		}
+	]
+}

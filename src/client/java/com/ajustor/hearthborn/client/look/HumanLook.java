@@ -35,7 +35,14 @@ public record HumanLook(Genome genome, Appearance appearance) {
 		if (genome == null) {
 			return null;
 		}
-		return new HumanLook(genome, entity.getAttachedOrElse(HbAttachments.APPEARANCE, Appearance.DEFAULT));
+		Appearance appearance = entity.getAttachedOrElse(HbAttachments.APPEARANCE, Appearance.DEFAULT);
+		// Un enfant n'a pas encore de poitrine.
+		if (entity instanceof com.ajustor.hearthborn.child.HearthbornChild child
+				&& child.stage() != com.ajustor.hearthborn.child.Stage.ADULT) {
+			appearance = new Appearance(appearance.sex(), appearance.shoulders(), appearance.hips(), 0, appearance.hair(),
+					appearance.facialHair(), appearance.outfit(), appearance.mojangSkin(), appearance.customized());
+		}
+		return new HumanLook(genome, appearance);
 	}
 
 	/** Le brouillon de l'éditeur, montré à la place du joueur local ; {@code null} pour l'enlever. */

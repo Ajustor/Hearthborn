@@ -28,6 +28,17 @@ public final class HearthbornConfig {
 	 */
 	public Map<String, Double> recessiveFrequencies = defaults();
 
+	/** La durée d'une grossesse, en jours du monde (le compteur avance même quand la future mère est absente). */
+	public int pregnancyDays = 9;
+	/** L'heure de la naissance, le dernier jour (en ticks après le lever du soleil : 6000 = midi). */
+	public int laborTicks = 6000;
+	/** La grossesse continue après la mort de la future mère. */
+	public boolean keepPregnancyOnDeath = true;
+	/** La durée de chaque stade de croissance d'un enfant (bébé, enfant, adolescent), en jours du monde. */
+	public double daysPerStage = 4;
+	/** Les enfants meurent pour de bon ; sinon ils reviennent chez eux, soignés. */
+	public boolean childPermadeath = false;
+
 	private static Map<String, Double> defaults() {
 		Map<String, Double> map = new LinkedHashMap<>();
 		map.put(BaseGenes.LEFT_HANDED, 0.32);

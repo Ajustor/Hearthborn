@@ -75,4 +75,35 @@ public final class HbServices implements HearthbornApi.Services {
 			HearthbornEvents.LOOK_CHANGED.invoker().onLookChanged(human);
 		});
 	}
+
+	@Override
+	public int pregnancyDay(LivingEntity entity) {
+		var status = entity.getAttached(HbAttachments.PREGNANCY_DAY);
+		return status == null ? 0 : status.day();
+	}
+
+	@Override
+	public Optional<java.util.UUID> partner(LivingEntity entity) {
+		if (!(entity.level() instanceof net.minecraft.server.level.ServerLevel level)) {
+			return Optional.empty();
+		}
+		return com.ajustor.hearthborn.social.Relations.tree(level.getServer()).partner(entity.getUUID());
+	}
+
+	@Override
+	public Optional<com.ajustor.hearthborn.api.family.Request> stage(LivingEntity entity) {
+		if (!(entity.level() instanceof net.minecraft.server.level.ServerLevel level)) {
+			return Optional.empty();
+		}
+		return com.ajustor.hearthborn.social.Relations.requestOf(
+				com.ajustor.hearthborn.social.Relations.tree(level.getServer()).stage(entity.getUUID()));
+	}
+
+	@Override
+	public void propose(com.ajustor.hearthborn.api.HearthbornHuman from, com.ajustor.hearthborn.api.HearthbornHuman to,
+			com.ajustor.hearthborn.api.family.Request request) {
+		if (from.asEntity().level() instanceof net.minecraft.server.level.ServerLevel level) {
+			com.ajustor.hearthborn.social.Relations.propose(level.getServer(), from, to, request);
+		}
+	}
 }

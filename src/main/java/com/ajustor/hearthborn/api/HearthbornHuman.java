@@ -43,4 +43,33 @@ public interface HearthbornHuman {
 	default Optional<Race> race() {
 		return HearthbornApi.get().raceOf(asEntity());
 	}
+
+	/**
+	 * Sa réponse quand {@code from} lui demande quelque chose (se fréquenter, se marier, un enfant...). Un joueur
+	 * répond lui-même ({@link Consent#ASK}) ; un PNJ décide ici selon sa propre logique (affinité, relation...).
+	 * Les règles de Hearthborn (parents proches, étapes) sont vérifiées avant.
+	 */
+	default com.ajustor.hearthborn.api.family.Consent consent(com.ajustor.hearthborn.api.family.Request request,
+			HearthbornHuman from) {
+		return asEntity() instanceof net.minecraft.world.entity.player.Player
+				? com.ajustor.hearthborn.api.family.Consent.ASK
+				: com.ajustor.hearthborn.api.family.Consent.REFUSE;
+	}
+
+	/** Un message pour cet humain (un joueur le lit dans le chat ; un PNJ l'ignore, sauf s'il en fait quelque chose). */
+	default void tell(net.minecraft.network.chat.Component message) {
+		if (asEntity() instanceof net.minecraft.world.entity.player.Player player) {
+			player.sendSystemMessage(message);
+		}
+	}
+
+	/** Son nom, pour l'arbre et les messages. */
+	default String familyName() {
+		return asEntity().getName().getString();
+	}
+
+	/** Le jour de grossesse (1 à 9 par défaut), ou 0. */
+	default int pregnancyDay() {
+		return HearthbornApi.get().pregnancyDay(asEntity());
+	}
 }

@@ -1,0 +1,12 @@
+{
+	"day": 7,
+	"message": "hearthborn.pregnancy.day.7",
+	"effects": [
+		{
+			"effect": "minecraft:slowness",
+			"duration": 60,
+			"amplifier": 0,
+			"when": "always"
+		}
+	]
+}

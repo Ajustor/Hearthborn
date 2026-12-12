@@ -327,7 +327,117 @@ def mirror_icon():
     img.save(os.path.join(path, "mirror.png"))
 
 
+def icon(name, pixels):
+    """Une icône 16x16 à partir d'une grille de caractères et d'une palette."""
+    rows, palette = pixels
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch in palette:
+                img.putpixel((x, y), (*palette[ch], 255))
+    path = os.path.join(ROOT, "..", "item")
+    os.makedirs(path, exist_ok=True)
+    img.save(os.path.join(path, name + ".png"))
+
+
+def family_icons():
+    icon("bouquet", ([
+        "................",
+        "....rr..pp......",
+        "...rRRr.pPPp....",
+        "...rRRryyPPp.rr.",
+        "....rrryYyppRRr.",
+        "..pp..gyyg..rr..",
+        ".pPPp.g..g.g....",
+        ".pPPpg.gg.g.....",
+        "..ppg..gg.......",
+        "....gggggg......",
+        ".....wwwww......",
+        "......wWw.......",
+        "......wWw.......",
+        ".......w........",
+        "................",
+        "................"], {"r": (200, 40, 60), "R": (240, 90, 110), "p": (210, 120, 200), "P": (245, 175, 235),
+                              "y": (230, 200, 60), "Y": (255, 240, 140), "g": (60, 140, 50), "w": (235, 225, 200),
+                              "W": (200, 185, 150)}))
+    ring = [
+        "................",
+        "................",
+        "......dd........",
+        ".....dDDd.......",
+        "......dd........",
+        ".....oooo.......",
+        "....o....o......",
+        "...o......o.....",
+        "...o......o.....",
+        "...o......o.....",
+        "....o....o......",
+        ".....oooo.......",
+        "................",
+        "................",
+        "................",
+        "................"]
+    icon("engagement_ring", (ring, {"d": (120, 200, 230), "D": (230, 250, 255), "o": (220, 180, 60)}))
+    icon("wedding_ring", ([r.replace("d", ".").replace("D", ".") for r in ring[:5]] + ring[5:],
+                          {"o": (240, 200, 70)}))
+    paper = [
+        "................",
+        "...pppppppp.....",
+        "...pPPPPPPp.....",
+        "...pPllllPp.....",
+        "...pPPPPPPp.....",
+        "...pPllllPp.....",
+        "...pPPPPPPp.....",
+        "...pPlllPPp.....",
+        "...pPPPPPPp.....",
+        "...pPPPPsPp.....",
+        "...pPPPsssp.....",
+        "...ppppppsp.....",
+        "................",
+        "................",
+        "................",
+        "................"]
+    icon("divorce_papers", (paper, {"p": (170, 160, 140), "P": (240, 235, 220), "l": (90, 90, 100), "s": (190, 40, 40)}))
+    icon("adoption_papers", (paper, {"p": (170, 160, 140), "P": (240, 235, 220), "l": (90, 90, 100), "s": (60, 150, 70)}))
+    icon("family_book", ([
+        "................",
+        "..bbbbbbbbbb....",
+        "..bBBBBBBBBbp...",
+        "..bBBBgBBBBbp...",
+        "..bBBgggBBBbp...",
+        "..bBBBgBBBBbp...",
+        "..bBgBgBgBBbp...",
+        "..bBgggggBBbp...",
+        "..bBBBBBBBBbp...",
+        "..bBBBBBBBBbp...",
+        "..bBBBBBBBBbp...",
+        "..bbbbbbbbbbp...",
+        "...pppppppppp...",
+        "................",
+        "................",
+        "................"], {"b": (90, 50, 30), "B": (140, 80, 45), "g": (220, 190, 90), "p": (235, 225, 200)}))
+    icon("baby", ([
+        "................",
+        "......ssss......",
+        ".....sSSSSs.....",
+        ".....SeSSeS.....",
+        ".....sSSSSs.....",
+        "....wwssssww....",
+        "...wWWWWWWWWw...",
+        "...wWWWWWWWWw...",
+        "...wWWWWWWWWw...",
+        "...wWWWWWWWWw...",
+        "....wWWWWWWw....",
+        ".....wwwwww.....",
+        "................",
+        "................",
+        "................",
+        "................"], {"s": (215, 170, 130), "S": (235, 195, 160), "e": (60, 50, 50), "w": (170, 200, 230),
+                              "W": (225, 238, 250)}))
+
+
 if __name__ == "__main__":
+    family_icons()
     mirror_icon()
     skin()
     faces_all()

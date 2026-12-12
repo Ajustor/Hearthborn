@@ -28,6 +28,19 @@ public final class HbAttachments {
 							AttachmentSyncPredicate.all())
 					.buildAndRegister(Hearthborn.id("appearance"));
 
+	/** La grossesse en cours (serveur seulement : le génome de l'enfant n'est pas envoyé aux clients). */
+	public static final AttachmentType<com.ajustor.hearthborn.social.Pregnancy> PREGNANCY =
+			AttachmentRegistry.<com.ajustor.hearthborn.social.Pregnancy>builder()
+					.persistent(com.ajustor.hearthborn.social.Pregnancy.CODEC)
+					.copyOnDeath()
+					.buildAndRegister(Hearthborn.id("pregnancy"));
+
+	/** Le jour de grossesse et la durée, envoyés à tous les clients (le ventre s'arrondit) ; recalculés par le serveur. */
+	public static final AttachmentType<com.ajustor.hearthborn.social.PregnancyStatus> PREGNANCY_DAY =
+			AttachmentRegistry.<com.ajustor.hearthborn.social.PregnancyStatus>builder()
+			.syncWith(com.ajustor.hearthborn.social.PregnancyStatus.STREAM_CODEC, AttachmentSyncPredicate.all())
+			.buildAndRegister(Hearthborn.id("pregnancy_day"));
+
 	private HbAttachments() {
 	}
 

@@ -6,20 +6,25 @@
 	"environment": "*",
 	"entrypoints": {
 		"client": [
-			"com.ajustor.hearthborn.gametest.MuteDuringTests"
+			"com.ajustor.hearthborn.gametest.MuteDuringTests",
+			"com.ajustor.hearthborn.gametest.testmod.TestModClient"
 		],
 		"fabric-client-gametest": [
 			"com.ajustor.hearthborn.gametest.GenomeSyncTest",
 			"com.ajustor.hearthborn.gametest.AppearanceTest",
 			"com.ajustor.hearthborn.gametest.DedicatedServerTest",
 			"com.ajustor.hearthborn.gametest.LanguageTest",
-			"com.ajustor.hearthborn.gametest.RaceTest"
+			"com.ajustor.hearthborn.gametest.RaceTest",
+			"com.ajustor.hearthborn.gametest.FamilyTest"
 		],
 		"hearthborn": [
 			"com.ajustor.hearthborn.gametest.testmod.FelinePlugin"
+		],
+		"main": [
+			"com.ajustor.hearthborn.gametest.testmod.TestMod"
 		]
 	},
 	"depends": {
 		"hearthborn": "*"
 	}
-}
+}

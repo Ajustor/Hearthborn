@@ -25,8 +25,13 @@ public final class HearthbornCommand {
 
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		dispatcher.register(Commands.literal("hearthborn")
-				.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+				// La réponse à une demande (boutons du chat) : pour tous.
+				.then(Commands.literal("answer")
+						.then(Commands.argument("id", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1))
+								.then(Commands.literal("accept").executes(ctx -> answer(ctx, true)))
+								.then(Commands.literal("refuse").executes(ctx -> answer(ctx, false)))))
 				.then(Commands.literal("race")
+						.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 						.then(Commands.argument("targets", EntityArgument.entities())
 								.then(Commands.argument("race", net.minecraft.commands.arguments.IdentifierArgument.id())
 										.suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
@@ -34,6 +39,7 @@ public final class HearthbornCommand {
 														.map(com.ajustor.hearthborn.api.race.Race::id), b))
 										.executes(HearthbornCommand::race))))
 				.then(Commands.literal("genome")
+						.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 						.executes(ctx -> show(ctx, List.of(ctx.getSource().getEntityOrException())))
 						.then(Commands.argument("targets", EntityArgument.entities())
 								.executes(ctx -> show(ctx, EntityArgument.getEntities(ctx, "targets"))))
@@ -41,6 +47,13 @@ public final class HearthbornCommand {
 								.executes(ctx -> reroll(ctx, List.of(ctx.getSource().getEntityOrException())))
 								.then(Commands.argument("targets", EntityArgument.entities())
 										.executes(ctx -> reroll(ctx, EntityArgument.getEntities(ctx, "targets")))))));
+	}
+
+	private static int answer(CommandContext<CommandSourceStack> ctx, boolean accept)
+			throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+		var player = ctx.getSource().getPlayerOrException();
+		return com.ajustor.hearthborn.social.Relations.answer(ctx.getSource().getServer(), Humans.of(player).orElseThrow(),
+				com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "id"), accept) ? 1 : 0;
 	}
 
 	private static int race(CommandContext<CommandSourceStack> ctx) throws com.mojang.brigadier.exceptions.CommandSyntaxException {

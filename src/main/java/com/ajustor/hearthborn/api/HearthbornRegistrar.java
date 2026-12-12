@@ -15,4 +15,7 @@ public interface HearthbornRegistrar {
 	void hybrid(String raceA, String raceB, String child);
 
 	void constraint(EditorConstraint constraint);
+
+	/** Fait naître ses propres entités à la place de l'enfant Hearthborn, voir {@link com.ajustor.hearthborn.api.family.ChildSpawner}. */
+	void childSpawner(com.ajustor.hearthborn.api.family.ChildSpawner spawner);
 }

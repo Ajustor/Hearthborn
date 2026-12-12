@@ -39,10 +39,35 @@ public final class HearthbornClient implements ClientModInitializer {
 				GenomeDebugHud::extract);
 
 		ModelLayerRegistry.registerModelLayer(ChestLayer.LAYER, ChestLayer::create);
+		ModelLayerRegistry.registerModelLayer(com.ajustor.hearthborn.client.render.BellyLayer.LAYER,
+				com.ajustor.hearthborn.client.render.BellyLayer::create);
 		LivingEntityRenderLayerRegistrationCallback.EVENT.register((entityType, renderer, helper, context) -> {
 			if (renderer instanceof AvatarRenderer<?> avatar) {
 				helper.register(new ChestLayer(avatar, context.getModelSet()));
+				helper.register(new com.ajustor.hearthborn.client.render.BellyLayer(avatar, context.getModelSet()));
 				helper.register(new com.ajustor.hearthborn.client.part.BodyPartsLayer(avatar));
+			}
+		});
+		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(
+				com.ajustor.hearthborn.registry.HbEntities.CHILD,
+				com.ajustor.hearthborn.client.api.HearthbornClientApi.humanRenderer());
+		// La famille : le livre, le prénom du bébé.
+		ClientPlayNetworking.registerGlobalReceiver(com.ajustor.hearthborn.network.FamilyNetwork.ShowFamily.TYPE,
+				(payload, context) -> {
+					if (context.client().gui.screen() instanceof com.ajustor.hearthborn.client.screen.FamilyScreen screen) {
+						screen.update(payload.view());
+					} else {
+						context.client().gui.setScreen(new com.ajustor.hearthborn.client.screen.FamilyScreen(payload.view()));
+					}
+				});
+		ClientPlayNetworking.registerGlobalReceiver(com.ajustor.hearthborn.network.FamilyNetwork.OpenNaming.TYPE,
+				(payload, context) -> context.client().gui.setScreen(
+						new com.ajustor.hearthborn.client.screen.NameBabyScreen(payload.offhand())));
+		// Dans l'inventaire, discret : le jour de grossesse.
+		net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.AFTER_INIT.register((client, screen, w, h) -> {
+			if (screen instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen) {
+				net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.afterExtract(screen).register(
+						(s, graphics, mouseX, mouseY, a) -> com.ajustor.hearthborn.client.hud.PregnancyIndicator.extract(s, graphics));
 			}
 		});
 
@@ -74,7 +99,8 @@ public final class HearthbornClient implements ClientModInitializer {
 				mc.gui.setScreen(new EditorScreen());
 			}
 		}
-		if (pendingEditor && mc.player != null && mc.gui.screen() == null) {
+		if (pendingEditor && mc.player != null && mc.gui.screen() == null
+				&& !com.ajustor.hearthborn.client.api.HearthbornClientApi.editorHeld()) {
 			pendingEditor = false;
 			mc.gui.setScreen(new EditorScreen());
 		}

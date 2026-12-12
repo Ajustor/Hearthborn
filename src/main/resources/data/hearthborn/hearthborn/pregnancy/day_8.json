@@ -1,0 +1,18 @@
+{
+	"day": 8,
+	"message": "hearthborn.pregnancy.day.8",
+	"effects": [
+		{
+			"effect": "minecraft:slowness",
+			"duration": 60,
+			"amplifier": 0,
+			"when": "always"
+		},
+		{
+			"effect": "minecraft:regeneration",
+			"duration": 400,
+			"amplifier": 0,
+			"when": "wake"
+		}
+	]
+}

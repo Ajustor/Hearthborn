@@ -27,6 +27,7 @@ public final class HbGenes {
 					com.ajustor.hearthborn.network.HbNetwork.syncRaces(handler.player);
 					ensureGenome(human);
 					com.ajustor.hearthborn.body.BodyAttributes.apply(human);
+					com.ajustor.hearthborn.social.Relations.enroll(server, human);
 					// Première venue : l'éditeur s'ouvre.
 					if (!human.appearance().customized()) {
 						com.ajustor.hearthborn.network.HbNetwork.openEditor(handler.player);

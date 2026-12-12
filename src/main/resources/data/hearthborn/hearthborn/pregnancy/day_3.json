@@ -1,0 +1,12 @@
+{
+	"day": 3,
+	"message": "hearthborn.pregnancy.day.3",
+	"effects": [
+		{
+			"effect": "minecraft:mining_fatigue",
+			"duration": 2400,
+			"amplifier": 0,
+			"when": "morning"
+		}
+	]
+}
