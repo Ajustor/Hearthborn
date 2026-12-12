@@ -31,7 +31,7 @@ jobs:
       - run: chmod +x ./gradlew
       - name: check the tag against mod_version
         run: |
-          version=$(grep '^mod_version=' gradle.properties | cut -d= -f2)
+          version=$(grep '^mod_version=' gradle.properties | cut -d= -f2 | tr -d '\r')
           test "v$version" = "$GITHUB_REF_NAME" || { echo "Tag $GITHUB_REF_NAME, mod_version $version"; exit 1; }
       - run: ./gradlew build
       - name: release notes
