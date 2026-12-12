@@ -17,7 +17,7 @@ public final class CharacterEdit {
 	public static final Set<String> EDITABLE = Set.of(BaseGenes.HEIGHT, BaseGenes.BUILD, BaseGenes.MELANIN,
 			BaseGenes.HAIR_DARK, BaseGenes.HAIR_RED, BaseGenes.EYE_HUE, BaseGenes.EYE_SHADE, BaseGenes.FACE);
 
-	/** Les bornes d'un gène éditable pour un humain donné ; les races s'y brancheront (jalon 3). */
+	/** Les bornes d'un gène éditable pour un humain donné (race, contraintes des mods compagnons). */
 	public interface Bounds {
 		Bounds NONE = gene -> new double[] {0, 1};
 

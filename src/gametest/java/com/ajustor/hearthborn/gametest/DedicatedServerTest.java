@@ -1,7 +1,7 @@
 package com.ajustor.hearthborn.gametest;
 
-import com.ajustor.hearthborn.appearance.Appearance;
-import com.ajustor.hearthborn.appearance.Sex;
+import com.ajustor.hearthborn.api.Appearance;
+import com.ajustor.hearthborn.api.Sex;
 import com.ajustor.hearthborn.client.screen.EditorScreen;
 import com.ajustor.hearthborn.genetics.BaseGenes;
 import com.ajustor.hearthborn.network.HbNetwork;
@@ -43,7 +43,7 @@ public class DedicatedServerTest implements FabricClientGameTest {
 
 				Appearance sent = new Appearance(Sex.MALE, 1.0, 0.5, 0.8, "bad id!", "", "hearthborn:noble", false, false);
 				context.runOnClient(mc -> ClientPlayNetworking.send(new HbNetwork.SaveCharacter(sent,
-						Map.of(BaseGenes.BUILD, 1.0, BaseGenes.MELANIN, 0.5))));
+						Map.of(BaseGenes.BUILD, 1.0, BaseGenes.MELANIN, 0.5), "hearthborn:human")));
 				context.setScreen(() -> null);
 				connection.waitForServerboundPackets();
 				context.waitTicks(10);

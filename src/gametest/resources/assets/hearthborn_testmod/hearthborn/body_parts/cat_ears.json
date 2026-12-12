@@ -1,0 +1,18 @@
+{
+	"texture": [32, 32],
+	"image": "hearthborn_testmod:textures/entity/cat_parts.png",
+	"tint": "hair",
+	"bones": [
+		{ "name": "head", "parent": null, "pivot": [0, 0, 0] },
+		{ "name": "ear_right", "parent": "head", "pivot": [-2.5, -8, -0.5], "rotation": [0, 0, -0.2],
+			"cubes": [
+				{ "uv": [0, 0], "origin": [-1.5, -2, -0.5], "size": [3, 2, 1] },
+				{ "uv": [0, 4], "origin": [-0.5, -3, -0.5], "size": [1, 1, 1] }
+			] },
+		{ "name": "ear_left", "parent": "head", "pivot": [2.5, -8, -0.5], "rotation": [0, 0, 0.2],
+			"cubes": [
+				{ "uv": [8, 0], "origin": [-1.5, -2, -0.5], "size": [3, 2, 1] },
+				{ "uv": [8, 4], "origin": [-0.5, -3, -0.5], "size": [1, 1, 1] }
+			] }
+	]
+}

@@ -1,7 +1,7 @@
 package com.ajustor.hearthborn.data;
 
-import com.ajustor.hearthborn.appearance.Appearance;
-import com.ajustor.hearthborn.appearance.Sex;
+import com.ajustor.hearthborn.api.Appearance;
+import com.ajustor.hearthborn.api.Sex;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 

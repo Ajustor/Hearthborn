@@ -20,9 +20,11 @@ public final class HbGenes {
 
 	public static void register() {
 		BaseGenes.register(REGISTRY, HearthbornConfig.get()::recessiveFrequency);
+		REGISTRY.register(new com.ajustor.hearthborn.race.RaceGene(com.ajustor.hearthborn.race.RaceStore.SERVER));
 		// À la venue d'un joueur : un génome tiré au hasard s'il n'en a pas, complété si un mod a ajouté des gènes.
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->
 				Humans.of(handler.player).ifPresent(human -> {
+					com.ajustor.hearthborn.network.HbNetwork.syncRaces(handler.player);
 					ensureGenome(human);
 					com.ajustor.hearthborn.body.BodyAttributes.apply(human);
 					// Première venue : l'éditeur s'ouvre.
@@ -39,9 +41,11 @@ public final class HbGenes {
 	public static Genome ensureGenome(HearthbornHuman human) {
 		Genome current = human.genome();
 		Genome result = current == null
-				? REGISTRY.randomGenome(ThreadLocalRandom.current())
-				: REGISTRY.complete(current, ThreadLocalRandom.current());
-		if (result != current) {
+				? com.ajustor.hearthborn.race.RaceRules.normalize(REGISTRY.randomGenome(ThreadLocalRandom.current()),
+						com.ajustor.hearthborn.race.RaceStore.SERVER, true)
+				: com.ajustor.hearthborn.race.RaceRules.normalize(REGISTRY.complete(current, ThreadLocalRandom.current()),
+						com.ajustor.hearthborn.race.RaceStore.SERVER, false);
+		if (!result.equals(current)) {
 			human.setGenome(result);
 			if (current == null) {
 				Hearthborn.LOG.debug("Génome de départ pour {}", human.asEntity().getName().getString());
@@ -52,7 +56,14 @@ public final class HbGenes {
 
 	/** Tire un nouveau génome de départ (commande de debug). */
 	public static Genome reroll(HearthbornHuman human) {
+		Genome old = human.genome();
 		Genome genome = REGISTRY.randomGenome(ThreadLocalRandom.current());
+		// La race est gardée : seul le reste est tiré à nouveau.
+		if (old != null && old.get(com.ajustor.hearthborn.api.HearthbornApi.RACE_GENE).isPresent()) {
+			genome = genome.with(com.ajustor.hearthborn.api.HearthbornApi.RACE_GENE,
+					old.get(com.ajustor.hearthborn.api.HearthbornApi.RACE_GENE).get());
+		}
+		genome = com.ajustor.hearthborn.race.RaceRules.normalize(genome, com.ajustor.hearthborn.race.RaceStore.SERVER, true);
 		human.setGenome(genome);
 		com.ajustor.hearthborn.body.BodyAttributes.apply(human);
 		return genome;

@@ -1,4 +1,4 @@
-package com.ajustor.hearthborn.appearance;
+package com.ajustor.hearthborn.api;
 
 /** Le sexe choisi pour le corps : il décide du modèle (bras fins, poitrine) et de qui porte l'enfant. */
 public enum Sex {

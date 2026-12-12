@@ -16,6 +16,16 @@ abstract class AvatarRendererMixin {
 	@Inject(method = "extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V",
 			at = @At("TAIL"))
 	private void hearthborn$bodyShape(Avatar entity, AvatarRenderState state, float partialTicks, CallbackInfo ci) {
-		state.setData(BodyShape.KEY, BodyShape.of(HumanLook.of(entity)));
+		HumanLook look = HumanLook.of(entity);
+		state.setData(BodyShape.KEY, BodyShape.of(look));
+		if (look == null) {
+			state.setData(com.ajustor.hearthborn.client.part.BodyPartsLayer.KEY, null);
+		} else {
+			var phenotype = look.phenotype();
+			state.setData(com.ajustor.hearthborn.client.part.BodyPartsLayer.KEY,
+					new com.ajustor.hearthborn.client.part.BodyPartsLayer.Worn(
+							look.race().map(com.ajustor.hearthborn.api.race.Race::bodyParts).orElse(java.util.List.of()),
+							phenotype.skin(), phenotype.hair()));
+		}
 	}
 }

@@ -1,13 +1,18 @@
 package com.ajustor.hearthborn.client.screen;
 
-import com.ajustor.hearthborn.appearance.Appearance;
+import com.ajustor.hearthborn.api.Appearance;
 import com.ajustor.hearthborn.appearance.CharacterEdit;
 import com.ajustor.hearthborn.appearance.Phenotype;
-import com.ajustor.hearthborn.appearance.Sex;
+import com.ajustor.hearthborn.api.Sex;
 import com.ajustor.hearthborn.client.look.HumanLook;
 import com.ajustor.hearthborn.client.skin.LayerLibrary;
 import com.ajustor.hearthborn.genetics.BaseGenes;
 import com.ajustor.hearthborn.genetics.Genome;
+import com.ajustor.hearthborn.genetics.GeneValue;
+import com.ajustor.hearthborn.api.HearthbornApi;
+import com.ajustor.hearthborn.api.race.Race;
+import com.ajustor.hearthborn.race.RaceRules;
+import com.ajustor.hearthborn.race.RaceStore;
 import com.ajustor.hearthborn.network.HbNetwork;
 import com.ajustor.hearthborn.registry.HbAttachments;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -37,6 +42,7 @@ public class EditorScreen extends Screen {
 	private static final int TOP = 32;
 
 	private final Genome original;
+	private String race;
 	private final Map<String, Double> genes = new HashMap<>();
 	private Sex sex;
 	private double shoulders;
@@ -52,6 +58,7 @@ public class EditorScreen extends Screen {
 		var player = net.minecraft.client.Minecraft.getInstance().player;
 		Genome genome = player == null ? null : player.getAttached(HbAttachments.GENOME);
 		this.original = genome == null ? Genome.EMPTY : genome;
+		this.race = RaceRules.raceId(original);
 		Appearance a = player == null ? Appearance.DEFAULT
 				: player.getAttachedOrElse(HbAttachments.APPEARANCE, Appearance.DEFAULT);
 		for (String gene : CharacterEdit.EDITABLE) {
@@ -72,8 +79,32 @@ public class EditorScreen extends Screen {
 		return new Appearance(sex, shoulders, hips, chest, hair, facialHair, outfit, mojangSkin, true);
 	}
 
+	/** Le génome de départ du brouillon : l'original, passé dans la race choisie s'il en a changé. */
+	private Genome base() {
+		if (race.equals(RaceRules.raceId(original))) {
+			return original;
+		}
+		return RaceRules.normalize(original.with(HearthbornApi.RACE_GENE, new GeneValue.Category(race)),
+				RaceStore.CLIENT, true);
+	}
+
+	/** Le génome du brouillon, réglé comme le serveur le réglera : gènes éditables seulement, dans leurs bornes. */
 	private Genome genome() {
-		return CharacterEdit.apply(original, genes, CharacterEdit.Bounds.NONE);
+		Genome base = base();
+		Map<String, Double> edits = new HashMap<>(genes);
+		edits.keySet().removeIf(gene -> !RaceRules.editable(base, gene, RaceStore.CLIENT));
+		Genome edited = CharacterEdit.apply(base, edits, gene -> {
+			Race.Range range = RaceRules.bounds(base, gene, RaceStore.CLIENT);
+			return new double[] {range.min(), range.max()};
+		});
+		return RaceRules.normalize(edited, RaceStore.CLIENT, false);
+	}
+
+	private void resetGenes() {
+		Genome base = base();
+		for (String gene : CharacterEdit.EDITABLE) {
+			genes.put(gene, base.continuous(gene, 0.5));
+		}
 	}
 
 	private void updateDraft() {
@@ -113,6 +144,24 @@ public class EditorScreen extends Screen {
 				v -> Component.literal(String.valueOf(1 + Math.min(Phenotype.FACES - 1, (int) (v * Phenotype.FACES)))));
 
 		y = TOP;
+		List<String> races = RaceStore.CLIENT.all().stream().filter(Race::selectable).map(Race::id)
+				.collect(java.util.stream.Collectors.toCollection(ArrayList::new));
+		if (!races.contains(race)) {
+			races.add(race);
+		}
+		// Une race qu'on ne choisit pas (donnée par un autre mod, ou héritée) ne se quitte pas ici.
+		boolean locked = RaceRules.race(original, RaceStore.CLIENT).map(r -> !r.selectable()).orElse(false);
+		if (!locked && races.size() > 1) {
+			addRenderableWidget(CycleButton.builder(EditorScreen::raceName, race)
+					.withValues(races)
+					.create(x2, y, col, 20, Component.translatable("hearthborn.editor.race"), (b, v) -> {
+						race = v;
+						resetGenes();
+						updateDraft();
+						rebuildWidgets();
+					}));
+			y += ROW;
+		}
 		y = gene(x2, y, col, BaseGenes.HAIR_DARK, "hair_dark", EditorScreen::percent);
 		y = gene(x2, y, col, BaseGenes.HAIR_RED, "hair_red", EditorScreen::percent);
 		y = gene(x2, y, col, BaseGenes.EYE_HUE, "eye_hue", EditorScreen::percent);
@@ -134,13 +183,31 @@ public class EditorScreen extends Screen {
 		addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, b -> onClose())
 				.bounds(x2, bottom, half, 20).build());
 		addRenderableWidget(Button.builder(Component.translatable("hearthborn.editor.save"), b -> {
-			ClientPlayNetworking.send(new HbNetwork.SaveCharacter(appearance(), Map.copyOf(genes)));
+			ClientPlayNetworking.send(new HbNetwork.SaveCharacter(appearance(), Map.copyOf(genes), race));
 			onClose();
 		}).bounds(x2 + half + 4, bottom, col - half - 4, 20).build());
 	}
 
+	/**
+	 * Le curseur d'un gène, borné par la race et les contraintes : le curseur parcourt l'intervalle permis. Rien si le
+	 * gène est fixé par la race.
+	 */
 	private int gene(int x, int y, int w, String gene, String key, DoubleFunction<Component> format) {
-		return slider(x, y, w, key, genes.get(gene), v -> genes.put(gene, v), format);
+		Genome base = base();
+		if (!RaceRules.editable(base, gene, RaceStore.CLIENT)) {
+			return y;
+		}
+		Race.Range range = RaceRules.bounds(base, gene, RaceStore.CLIENT);
+		double span = range.max() - range.min();
+		double position = span <= 0 ? 0 : (range.clamp(genes.get(gene)) - range.min()) / span;
+		return slider(x, y, w, key, position, p -> genes.put(gene, range.rescale(p)), p -> format.apply(range.rescale(p)));
+	}
+
+	/** Le nom d'une race : traduit si possible ({@code race.<namespace>.<nom>}), sinon son nom. */
+	private static Component raceName(String id) {
+		String key = "race." + id.replace(':', '.');
+		String fallback = id.substring(id.indexOf(':') + 1).replace('_', ' ');
+		return Component.translatableWithFallback(key, fallback);
 	}
 
 	private int slider(int x, int y, int w, String key, double value, DoubleConsumer set, DoubleFunction<Component> format) {

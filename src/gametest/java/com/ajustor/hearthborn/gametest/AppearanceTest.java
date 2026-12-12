@@ -1,7 +1,7 @@
 package com.ajustor.hearthborn.gametest;
 
-import com.ajustor.hearthborn.appearance.Appearance;
-import com.ajustor.hearthborn.appearance.Sex;
+import com.ajustor.hearthborn.api.Appearance;
+import com.ajustor.hearthborn.api.Sex;
 import com.ajustor.hearthborn.client.screen.EditorScreen;
 import com.ajustor.hearthborn.genetics.BaseGenes;
 import com.ajustor.hearthborn.genetics.GeneValue;
@@ -66,7 +66,7 @@ public class AppearanceTest implements FabricClientGameTest {
 			// Ce que l'éditeur envoie : le serveur garde les gènes éditables, ignore le gène forgé et la fertilité.
 			context.runOnClient(mc -> ClientPlayNetworking.send(new HbNetwork.SaveCharacter(PLAYER_LOOK, Map.of(
 					BaseGenes.MELANIN, 0.15, BaseGenes.HAIR_DARK, 0.05, BaseGenes.HAIR_RED, 0.9, BaseGenes.EYE_HUE, 0.35,
-					BaseGenes.HEIGHT, 0.0, "forged:gene", 0.5, BaseGenes.FERTILITY, 1.0))));
+					BaseGenes.HEIGHT, 0.0, "forged:gene", 0.5, BaseGenes.FERTILITY, 1.0), "hearthborn:human")));
 			context.setScreen(() -> null);
 			context.waitTicks(10);
 			Genome genome = server.computeOnServer(s -> player(s).getAttached(HbAttachments.GENOME));
@@ -91,7 +91,10 @@ public class AppearanceTest implements FabricClientGameTest {
 			Genome other = HbGenes.REGISTRY.randomGenome(new SplittableRandom(42))
 					.with(BaseGenes.MELANIN, new GeneValue.Continuous(0.85))
 					.with(BaseGenes.HAIR_DARK, new GeneValue.Continuous(0.95))
-					.with(BaseGenes.HEIGHT, new GeneValue.Continuous(1.0));
+					.with(BaseGenes.HEIGHT, new GeneValue.Continuous(1.0))
+					// Un autre humain d'une race d'un mod compagnon : ses oreilles se voient aussi.
+					.with(com.ajustor.hearthborn.api.HearthbornApi.RACE_GENE,
+							new GeneValue.Category(com.ajustor.hearthborn.gametest.testmod.FelinePlugin.FELINE));
 			server.runOnServer(s -> {
 				Mannequin m = mannequin(s);
 				m.setAttached(HbAttachments.GENOME, other);

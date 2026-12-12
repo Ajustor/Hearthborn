@@ -42,14 +42,25 @@ public final class HearthbornClient implements ClientModInitializer {
 		LivingEntityRenderLayerRegistrationCallback.EVENT.register((entityType, renderer, helper, context) -> {
 			if (renderer instanceof AvatarRenderer<?> avatar) {
 				helper.register(new ChestLayer(avatar, context.getModelSet()));
+				helper.register(new com.ajustor.hearthborn.client.part.BodyPartsLayer(avatar));
 			}
 		});
 
+		net.fabricmc.fabric.api.resource.v1.ResourceLoader.get(net.minecraft.server.packs.PackType.CLIENT_RESOURCES)
+				.registerReloadListener(Hearthborn.id("body_parts"), new com.ajustor.hearthborn.client.part.BodyPartLibrary());
+		// Les races du serveur : le seul moyen pour le client de les connaître.
+		ClientPlayNetworking.registerGlobalReceiver(HbNetwork.SyncRaces.TYPE, (payload, context) -> {
+			com.ajustor.hearthborn.race.RaceStore.CLIENT.replace(payload.races());
+			HumanSkins.clear();
+		});
 		ClientPlayNetworking.registerGlobalReceiver(HbNetwork.OpenEditor.TYPE, (payload, context) -> pendingEditor = true);
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			pendingEditor = false;
 			// L'événement arrive sur le thread réseau : les textures se libèrent sur celui du rendu.
-			client.execute(HumanSkins::clear);
+			client.execute(() -> {
+				HumanSkins.clear();
+				com.ajustor.hearthborn.race.RaceStore.CLIENT.replace(java.util.List.of());
+			});
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(HearthbornClient::tick);
 	}

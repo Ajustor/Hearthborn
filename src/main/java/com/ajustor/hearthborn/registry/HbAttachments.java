@@ -20,8 +20,8 @@ public final class HbAttachments {
 			.buildAndRegister(Hearthborn.id("genome"));
 
 	/** L'apparence choisie (sexe, carrure, coupe, tenue) : sauvegardée, gardée à la mort, envoyée à tous. */
-	public static final AttachmentType<com.ajustor.hearthborn.appearance.Appearance> APPEARANCE =
-			AttachmentRegistry.<com.ajustor.hearthborn.appearance.Appearance>builder()
+	public static final AttachmentType<com.ajustor.hearthborn.api.Appearance> APPEARANCE =
+			AttachmentRegistry.<com.ajustor.hearthborn.api.Appearance>builder()
 					.persistent(com.ajustor.hearthborn.data.AppearanceCodecs.APPEARANCE)
 					.copyOnDeath()
 					.syncWith(ByteBufCodecs.fromCodec(com.ajustor.hearthborn.data.AppearanceCodecs.APPEARANCE),

@@ -52,7 +52,8 @@ public final class LayerLibrary {
 			return Optional.empty();
 		}
 		Identifier layer = Identifier.tryParse(id);
-		if (layer == null) {
+		// Les races viennent du serveur : un type ou un nom invalide est ignoré, jamais une exception à chaque image.
+		if (layer == null || !kind.matches("[a-z0-9_]{1,32}")) {
 			return Optional.empty();
 		}
 		Identifier file = Identifier.fromNamespaceAndPath(layer.getNamespace(),

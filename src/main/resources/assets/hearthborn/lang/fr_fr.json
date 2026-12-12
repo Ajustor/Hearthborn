@@ -41,5 +41,9 @@
 	"options.hearthborn.title": "Réglages de Hearthborn",
 	"options.hearthborn.language": "Langue du mod",
 	"options.hearthborn.language.auto": "Celle du jeu",
-	"hearthborn.editor.options": "Réglages"
+	"hearthborn.editor.options": "Réglages",
+	"hearthborn.editor.race": "Race",
+	"race.hearthborn.human": "Humain",
+	"commands.hearthborn.race.set": "Race %2$s donnée à %1$s humain(s)",
+	"commands.hearthborn.race.unknown": "Race inconnue : %s"
 }

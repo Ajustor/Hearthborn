@@ -12,7 +12,11 @@
 			"com.ajustor.hearthborn.gametest.GenomeSyncTest",
 			"com.ajustor.hearthborn.gametest.AppearanceTest",
 			"com.ajustor.hearthborn.gametest.DedicatedServerTest",
-			"com.ajustor.hearthborn.gametest.LanguageTest"
+			"com.ajustor.hearthborn.gametest.LanguageTest",
+			"com.ajustor.hearthborn.gametest.RaceTest"
+		],
+		"hearthborn": [
+			"com.ajustor.hearthborn.gametest.testmod.FelinePlugin"
 		]
 	},
 	"depends": {

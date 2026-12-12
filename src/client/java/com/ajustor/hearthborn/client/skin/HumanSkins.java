@@ -1,9 +1,9 @@
 package com.ajustor.hearthborn.client.skin;
 
 import com.ajustor.hearthborn.Hearthborn;
-import com.ajustor.hearthborn.appearance.Appearance;
+import com.ajustor.hearthborn.api.Appearance;
 import com.ajustor.hearthborn.appearance.Phenotype;
-import com.ajustor.hearthborn.appearance.Sex;
+import com.ajustor.hearthborn.api.Sex;
 import com.ajustor.hearthborn.appearance.SkinCompositor;
 import com.ajustor.hearthborn.appearance.SkinCompositor.Layer;
 import com.ajustor.hearthborn.appearance.SkinCompositor.Tint;
@@ -31,7 +31,8 @@ public final class HumanSkins {
 	private static final int CACHE_SIZE = 128;
 
 	/** Ce qui décide du skin. Le génome entier n'y est pas : seul ce qui se voit compte. */
-	private record Key(Phenotype phenotype, Sex sex, String hair, String facialHair, String outfit) {
+	private record Key(Phenotype phenotype, Sex sex, String hair, String facialHair, String outfit,
+			List<com.ajustor.hearthborn.api.race.Race.Layer> raceLayers) {
 		Key {
 			// Seules les couleurs et le visage changent la texture.
 			phenotype = new Phenotype(phenotype.skin(), phenotype.hair(), phenotype.eyes(), phenotype.otherEye(),
@@ -61,9 +62,11 @@ public final class HumanSkins {
 			return original;
 		}
 		Appearance a = look.appearance();
-		Phenotype phenotype = Phenotype.of(look.genome());
+		Phenotype phenotype = look.phenotype();
+		List<com.ajustor.hearthborn.api.race.Race.Layer> raceLayers =
+				look.race().map(com.ajustor.hearthborn.api.race.Race::layers).orElse(List.of());
 		Identifier texture = TEXTURES.computeIfAbsent(
-				new Key(phenotype, a.sex(), a.hair(), a.facialHair(), a.outfit()), HumanSkins::compose);
+				new Key(phenotype, a.sex(), a.hair(), a.facialHair(), a.outfit(), raceLayers), HumanSkins::compose);
 		ClientAsset.ResourceTexture asset = new ClientAsset.ResourceTexture(texture, texture);
 		return new PlayerSkin(asset, original.cape(), original.elytra(),
 				a.sex() == Sex.FEMALE ? PlayerModelType.SLIM : PlayerModelType.WIDE, original.secure());
@@ -72,6 +75,13 @@ public final class HumanSkins {
 	private static Identifier compose(Key key) {
 		List<Layer> layers = new ArrayList<>();
 		add(layers, LayerLibrary.BASE, "hearthborn:skin", Tint.SKIN);
+		for (var layer : key.raceLayers()) {
+			add(layers, layer.kind(), layer.id(), switch (layer.tint()) {
+				case "skin" -> Tint.SKIN;
+				case "hair" -> Tint.HAIR;
+				default -> Tint.NONE;
+			});
+		}
 		add(layers, LayerLibrary.FACE, "hearthborn:face_" + key.phenotype().face(), Tint.FACE);
 		add(layers, LayerLibrary.OUTFIT, key.outfit(), Tint.NONE);
 		add(layers, LayerLibrary.FACIAL_HAIR, key.facialHair(), Tint.HAIR);

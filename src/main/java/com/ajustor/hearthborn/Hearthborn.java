@@ -26,7 +26,11 @@ public final class Hearthborn implements ModInitializer {
 	public void onInitialize() {
 		HearthbornConfig.load();
 		HbAttachments.register();
+		com.ajustor.hearthborn.api.HearthbornApi.install(new com.ajustor.hearthborn.registry.HbServices());
 		HbGenes.register();
+		com.ajustor.hearthborn.registry.HbPlugins.load();
+		net.fabricmc.fabric.api.resource.v1.ResourceLoader.get(net.minecraft.server.packs.PackType.SERVER_DATA)
+				.registerReloadListener(id("races"), new com.ajustor.hearthborn.race.RaceDataLoader());
 		com.ajustor.hearthborn.registry.HbItems.register();
 		com.ajustor.hearthborn.network.HbNetwork.register();
 		CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) ->

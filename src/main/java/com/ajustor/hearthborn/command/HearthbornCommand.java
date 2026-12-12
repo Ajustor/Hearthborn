@@ -26,6 +26,13 @@ public final class HearthbornCommand {
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		dispatcher.register(Commands.literal("hearthborn")
 				.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+				.then(Commands.literal("race")
+						.then(Commands.argument("targets", EntityArgument.entities())
+								.then(Commands.argument("race", net.minecraft.commands.arguments.IdentifierArgument.id())
+										.suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
+												com.ajustor.hearthborn.race.RaceStore.SERVER.all().stream()
+														.map(com.ajustor.hearthborn.api.race.Race::id), b))
+										.executes(HearthbornCommand::race))))
 				.then(Commands.literal("genome")
 						.executes(ctx -> show(ctx, List.of(ctx.getSource().getEntityOrException())))
 						.then(Commands.argument("targets", EntityArgument.entities())
@@ -34,6 +41,24 @@ public final class HearthbornCommand {
 								.executes(ctx -> reroll(ctx, List.of(ctx.getSource().getEntityOrException())))
 								.then(Commands.argument("targets", EntityArgument.entities())
 										.executes(ctx -> reroll(ctx, EntityArgument.getEntities(ctx, "targets")))))));
+	}
+
+	private static int race(CommandContext<CommandSourceStack> ctx) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+		String race = net.minecraft.commands.arguments.IdentifierArgument.getId(ctx, "race").toString();
+		if (com.ajustor.hearthborn.race.RaceStore.SERVER.get(race).isEmpty()) {
+			ctx.getSource().sendFailure(Component.translatable("commands.hearthborn.race.unknown", race));
+			return 0;
+		}
+		int count = 0;
+		for (Entity entity : EntityArgument.getEntities(ctx, "targets")) {
+			if (entity instanceof net.minecraft.world.entity.LivingEntity living && Humans.of(entity).isPresent()) {
+				com.ajustor.hearthborn.api.HearthbornApi.get().setRace(living, race);
+				count++;
+			}
+		}
+		int done = count;
+		ctx.getSource().sendSuccess(() -> Component.translatable("commands.hearthborn.race.set", done, race), true);
+		return count;
 	}
 
 	private static int show(CommandContext<CommandSourceStack> ctx, Collection<? extends Entity> targets) {

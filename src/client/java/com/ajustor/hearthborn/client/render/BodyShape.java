@@ -17,7 +17,7 @@ public record BodyShape(float width, float shoulders, float hips, float chest) {
 		if (look == null || look.appearance().mojangSkin()) {
 			return null;
 		}
-		return new BodyShape((float) Phenotype.of(look.genome()).width(), (float) look.appearance().shoulders(),
+		return new BodyShape((float) look.phenotype().width(), (float) look.appearance().shoulders(),
 				(float) look.appearance().hips(), (float) look.appearance().chest());
 	}
 

@@ -1,0 +1,10 @@
+{
+	"texture": [32, 32],
+	"image": "hearthborn_testmod:textures/entity/cat_parts.png",
+	"tint": "hair",
+	"bones": [
+		{ "name": "body", "parent": null, "pivot": [0, 0, 0] },
+		{ "name": "tail", "parent": "body", "pivot": [0, 10.5, 2], "rotation": [0.45, 0, 0],
+			"cubes": [ { "uv": [0, 8], "origin": [-0.5, -0.5, 0], "size": [1, 1, 9] } ] }
+	]
+}

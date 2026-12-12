@@ -1,6 +1,6 @@
 package com.ajustor.hearthborn.client.look;
 
-import com.ajustor.hearthborn.appearance.Appearance;
+import com.ajustor.hearthborn.api.Appearance;
 import com.ajustor.hearthborn.genetics.Genome;
 import com.ajustor.hearthborn.registry.HbAttachments;
 import net.minecraft.client.Minecraft;
@@ -12,6 +12,17 @@ import org.jspecify.annotations.Nullable;
  * l'entité, sauf pour le joueur local pendant l'éditeur : c'est alors le brouillon qui s'affiche.
  */
 public record HumanLook(Genome genome, Appearance appearance) {
+	/** La race, telle que le serveur l'a envoyée (vide si inconnue : mod retiré). */
+	public java.util.Optional<com.ajustor.hearthborn.api.race.Race> race() {
+		return com.ajustor.hearthborn.race.RaceRules.race(genome, com.ajustor.hearthborn.race.RaceStore.CLIENT);
+	}
+
+	/** Ce qui se voit, avec la palette de peau de la race. */
+	public com.ajustor.hearthborn.appearance.Phenotype phenotype() {
+		return com.ajustor.hearthborn.appearance.Phenotype.of(genome,
+				race().map(com.ajustor.hearthborn.api.race.Race::skinPalette).orElse(java.util.List.of()));
+	}
+
 	private static @Nullable HumanLook draft;
 
 	/** L'apparence d'une entité, ou {@code null} si elle n'a pas de génome (elle garde son rendu vanilla). */

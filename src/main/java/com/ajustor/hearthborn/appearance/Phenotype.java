@@ -20,6 +20,11 @@ public record Phenotype(int skin, int hair, int eyes, int otherEye, int face, do
 	private static final int[] EYES = {0x4A86D0, 0x5E9AA8, 0x5C9A48, 0x8E7A3A, 0x6E4422, 0x3E2414};
 
 	public static Phenotype of(Genome genome) {
+		return of(genome, java.util.List.of());
+	}
+
+	/** Avec la palette de peau d'une race (vide : la palette humaine). */
+	public static Phenotype of(Genome genome, java.util.List<Integer> skinPalette) {
 		double melanin = genome.continuous(BaseGenes.MELANIN, 0.3);
 		double dark = genome.continuous(BaseGenes.HAIR_DARK, 0.5);
 		double red = genome.continuous(BaseGenes.HAIR_RED, 0);
@@ -35,7 +40,9 @@ public record Phenotype(int skin, int hair, int eyes, int otherEye, int face, do
 		int face = Math.min(FACES - 1, (int) (genome.continuous(BaseGenes.FACE, 0) * FACES));
 		double scale = MIN_SCALE + (MAX_SCALE - MIN_SCALE) * genome.continuous(BaseGenes.HEIGHT, 0.6);
 		double width = 0.9 + 0.25 * genome.continuous(BaseGenes.BUILD, 0.4);
-		return new Phenotype(gradient(SKIN, melanin), hair, eyes, otherEye, face, scale, width,
+		int[] palette = skinPalette.isEmpty() ? SKIN : skinPalette.stream().mapToInt(Integer::intValue).toArray();
+		int skin = palette.length == 1 ? palette[0] : gradient(palette, melanin);
+		return new Phenotype(skin, hair, eyes, otherEye, face, scale, width,
 				genome.expressesRecessive(BaseGenes.LEFT_HANDED));
 	}
 

@@ -1,0 +1,5 @@
+{
+	"bounds": { "hearthborn:melanin": [0.2, 0.8] },
+	"skin_palette": ["#9ED08A", "#5E9E4E", "#2F5E2A"],
+	"layers": [{ "kind": "markings", "id": "hearthborn_testmod:scales", "tint": "skin" }]
+}

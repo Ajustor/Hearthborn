@@ -1,5 +1,6 @@
 plugins {
 	id("net.fabricmc.fabric-loom") version "1.18.3"
+	`maven-publish`
 }
 
 version = "${property("mod_version")}+${property("minecraft_version")}"
@@ -71,5 +72,15 @@ tasks.test {
 	testLogging {
 		events("failed")
 		exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+	}
+}
+
+// Pour les mods compagnons en développement (Mushoku, MineCities) : ./gradlew publishToMavenLocal.
+publishing {
+	publications {
+		create<MavenPublication>("mavenJava") {
+			artifactId = property("archives_base_name").toString()
+			from(components["java"])
+		}
 	}
 }
