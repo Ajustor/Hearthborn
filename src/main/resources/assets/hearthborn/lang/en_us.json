@@ -178,5 +178,6 @@
 	"hearthborn.family.no_chest": "No household chest (use this book on a chest)",
 	"options.hearthborn.hide_chestplate": "Hide chestplate when pregnant",
 	"hearthborn.family.refusal.not_together": "You must be a couple with %s to have a child.",
-	"hearthborn.family.refusal.no_couple": "You need to be in a couple to have a child."
+	"hearthborn.family.refusal.no_couple": "You need to be in a couple to have a child.",
+	"hearthborn.respawn.shared": "%s set your shared respawn point."
 }

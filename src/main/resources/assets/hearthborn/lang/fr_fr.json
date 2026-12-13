@@ -178,5 +178,6 @@
 	"hearthborn.family.no_chest": "Pas de coffre du foyer (ce livre sur un coffre)",
 	"options.hearthborn.hide_chestplate": "Masquer le plastron (grossesse)",
 	"hearthborn.family.refusal.not_together": "Il faut être en couple avec %s pour avoir un enfant.",
-	"hearthborn.family.refusal.no_couple": "Il faut être en couple pour avoir un enfant."
+	"hearthborn.family.refusal.no_couple": "Il faut être en couple pour avoir un enfant.",
+	"hearthborn.respawn.shared": "%s a fixé votre point de réapparition commun."
 }

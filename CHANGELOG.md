@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0 — 2026-12-13
+
+API `hearthborn-api` 0.3.0 (no change since 0.2.0).
+
+### New features
+
+- Two married players share their respawn point (`sharedRespawn` setting)
+
 ## 0.2.0 — 2026-12-13
 
 API `hearthborn-api` 0.2.0 (additions only).

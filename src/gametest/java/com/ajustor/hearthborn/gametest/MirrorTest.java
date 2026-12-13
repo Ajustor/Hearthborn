@@ -23,6 +23,12 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.phys.AABB;
 
+import com.mojang.authlib.GameProfile;
+import net.fabricmc.fabric.api.entity.FakePlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.storage.LevelData;
+
 import java.util.List;
 import java.util.UUID;
 
@@ -59,6 +65,42 @@ public class MirrorTest implements FabricClientGameTest {
 		Humans.of(t).orElseThrow().setAppearance(new Appearance(sex, 0.5, 0.5, sex == Sex.FEMALE ? 0.5 : 0,
 				sex == Sex.FEMALE ? "hearthborn:long" : "hearthborn:short", "", "hearthborn:tunic", false, true));
 		return t;
+	}
+
+	private static ServerPlayer.RespawnConfig at(ServerLevel level, int x) {
+		return new ServerPlayer.RespawnConfig(LevelData.RespawnData.of(level.dimension(), new BlockPos(x, -60, 0), 0, 0), false);
+	}
+
+	/**
+	 * Le joueur et un second joueur (factice, mis dans la liste des connectés) : pas mariés, rien n'est partagé ; mariés,
+	 * le lit de l'un devient celui de l'autre ; le partage ne revient pas à l'envoyeur.
+	 */
+	private static String sharedRespawn(MinecraftServer s) {
+		ServerLevel level = s.overworld();
+		ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
+		ServerPlayer partner = FakePlayer.get(level, new GameProfile(UUID.randomUUID(), "Camille"));
+		s.getPlayerList().getPlayers().add(partner);
+		try {
+			StringBuilder out = new StringBuilder();
+			player.setRespawnPosition(at(level, 10), true);
+			out.append(at(level, 10).isSamePosition(partner.getRespawnConfig()) ? "partagé sans mariage" : "seul");
+			if (!HearthbornApi.get().record(Humans.of(player).orElseThrow(), Humans.of(partner).orElseThrow(), Request.MARRY)) {
+				return out + ", mariage refusé";
+			}
+			player.setRespawnPosition(at(level, 20), true);
+			out.append(at(level, 20).isSamePosition(partner.getRespawnConfig()) ? ", partagé" : ", pas partagé");
+			partner.setRespawnPosition(at(level, 30), false);
+			out.append(at(level, 20).isSamePosition(player.getRespawnConfig()) ? ", pas renvoyé" : ", renvoyé");
+			// Absente : le point l'attend, et lui est donné à sa venue.
+			s.getPlayerList().getPlayers().remove(partner);
+			player.setRespawnPosition(at(level, 40), true);
+			out.append(at(level, 40).isSamePosition(partner.getRespawnConfig()) ? ", donné absente" : "");
+			com.ajustor.hearthborn.social.SharedRespawn.join(s, partner);
+			out.append(at(level, 40).isSamePosition(partner.getRespawnConfig()) ? ", reçu à sa venue" : ", pas reçu");
+			return out.toString();
+		} finally {
+			s.getPlayerList().getPlayers().remove(partner);
+		}
 	}
 
 	@Override
@@ -118,6 +160,10 @@ public class MirrorTest implements FabricClientGameTest {
 				context.waitTicks(2);
 				check(server.computeOnServer(s -> Relations.tree(s).stage(named(s, "Anne").getUUID())) == Person.Stage.NONE,
 						"Veuve encore mariée");
+
+				// Deux joueurs mariés partagent leur point de réapparition.
+				String respawn = server.computeOnServer(MirrorTest::sharedRespawn);
+				check(respawn.equals("seul, partagé, pas renvoyé, reçu à sa venue"), "Réapparition : " + respawn);
 			}
 		}
 	}

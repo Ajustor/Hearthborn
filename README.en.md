@@ -72,6 +72,7 @@ hiding the chestplate during pregnancy.
 | `pregnancyCooldownDays` | 2 | Delay between a birth and the next pregnancy |
 | `daysPerStage` | 4 | Length of each growth stage, in days |
 | `childPermadeath` | false | Children die for good (otherwise they come back home) |
+| `sharedRespawn` | true | Two married players share their respawn point: when one sleeps in a bed (or sets an anchor), the other gets the same one (on their next login if away) |
 | `maxKinship` | 0.0625 | Kinship from which two humans can no longer court (1/16: first cousins excluded; 0.125 allows them) |
 | `inbreedingEffects` | true | Inbreeding brings out recessive traits and raises mutation |
 | `inbreedingMutationFactor` | 4 | Mutation of an inbred child: sigma × (1 + factor × inbreeding) |

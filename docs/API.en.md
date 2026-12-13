@@ -29,9 +29,9 @@ repositories {
 }
 
 dependencies {
-	compileOnly("com.ajustor.hearthborn:hearthborn-api:0.2.0+26.3")
+	compileOnly("com.ajustor.hearthborn:hearthborn-api:0.3.0+26.3")
 	// To run the game in development with Hearthborn:
-	// runtimeOnly("maven.modrinth:hearthborn:0.2.0+26.3")
+	// runtimeOnly("maven.modrinth:hearthborn:0.3.0+26.3")
 }
 ```
 

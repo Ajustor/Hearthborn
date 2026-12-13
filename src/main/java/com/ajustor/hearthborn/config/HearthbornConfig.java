@@ -46,6 +46,8 @@ public final class HearthbornConfig {
 	public double daysPerStage = 4;
 	/** Les enfants meurent pour de bon ; sinon ils reviennent chez eux, soignés. */
 	public boolean childPermadeath = false;
+	/** Deux joueurs mariés partagent leur point de réapparition : l'un le fixe (lit, ancre), l'autre le reçoit. */
+	public boolean sharedRespawn = true;
 	/** Le délai entre une naissance et la grossesse suivante de la même mère, en jours du monde. */
 	public int pregnancyCooldownDays = 2;
 

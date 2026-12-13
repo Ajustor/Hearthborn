@@ -76,6 +76,7 @@ défaut) :
 | `pregnancyCooldownDays` | 2 | Délai entre une naissance et la grossesse suivante |
 | `daysPerStage` | 4 | Durée de chaque stade de croissance, en jours |
 | `childPermadeath` | false | Les enfants meurent pour de bon (sinon ils reviennent chez eux) |
+| `sharedRespawn` | true | Deux joueurs mariés partagent leur point de réapparition : quand l'un dort dans un lit (ou règle une ancre), l'autre reçoit le même (à sa prochaine venue s'il est absent) |
 | `maxKinship` | 0.0625 | Parenté à partir de laquelle deux humains ne peuvent plus se fréquenter (1/16 : cousins germains exclus ; 0.125 les autorise) |
 | `inbreedingEffects` | true | La consanguinité fait ressortir les traits récessifs et augmente la mutation |
 | `inbreedingMutationFactor` | 4 | Mutation d'un enfant consanguin : écart-type × (1 + facteur × consanguinité) |

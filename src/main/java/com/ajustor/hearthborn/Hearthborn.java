@@ -59,6 +59,7 @@ public final class Hearthborn implements ModInitializer {
 		net.fabricmc.fabric.api.resource.v1.ResourceLoader.get(net.minecraft.server.packs.PackType.SERVER_DATA)
 				.registerReloadListener(id("pregnancy"), new com.ajustor.hearthborn.social.PregnancyDays());
 		com.ajustor.hearthborn.social.Pregnancies.register();
+		com.ajustor.hearthborn.social.SharedRespawn.register();
 		// Les enfants ne meurent pas pour de bon, sauf si le serveur le veut : ils reviennent chez eux.
 		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> {
 			if (entity instanceof com.ajustor.hearthborn.child.HearthbornChild child && !HearthbornConfig.get().childPermadeath

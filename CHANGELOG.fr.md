@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 0.3.0 — 2026-12-13
+
+API `hearthborn-api` 0.3.0 (sans changement depuis 0.2.0).
+
+### Nouveautés
+
+- Deux joueurs mariés partagent leur point de réapparition (réglage `sharedRespawn`)
+
 ## 0.2.0 — 2026-12-13
 
 API `hearthborn-api` 0.2.0 (ajouts seulement).
