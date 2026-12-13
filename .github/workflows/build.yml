@@ -1,5 +1,5 @@
 # Build à chaque pull request et à chaque push sur main : compilation, tests unitaires (génétique, parenté, clés
-# fr_fr/en_us, frontière de l'API), puis les jars en artefact. Les scènes en jeu (./gradlew runClientGameTest) se
+# fr_fr/en_us, frontière de l'API). Pas d'artefact : les jars sont dans les releases. Les scènes en jeu (./gradlew runClientGameTest) se
 # jouent en local, avant de pousser : elles demandent un écran.
 name: build
 on:
@@ -25,7 +25,3 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
       - run: chmod +x ./gradlew
       - run: ./gradlew build
-      - uses: actions/upload-artifact@v7
-        with:
-          name: hearthborn-${{ github.sha }}
-          path: build/libs/*.jar
