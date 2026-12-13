@@ -47,6 +47,13 @@ public final class HbAttachments {
 			.copyOnDeath()
 			.buildAndRegister(Hearthborn.id("last_birth_day"));
 
+	/** Un enfant conçu sous un autre mod (MineCities) : son génome, gardé par la mère jusqu'à la naissance. */
+	public static final AttachmentType<com.ajustor.hearthborn.social.Mirror.Conceived> CONCEIVED =
+			AttachmentRegistry.<com.ajustor.hearthborn.social.Mirror.Conceived>builder()
+					.persistent(com.ajustor.hearthborn.social.Mirror.Conceived.CODEC)
+					.copyOnDeath()
+					.buildAndRegister(Hearthborn.id("conceived"));
+
 	private HbAttachments() {
 	}
 

@@ -9,5 +9,6 @@ public class TestModClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		EntityRendererRegistry.register(TestMod.SUITOR, HearthbornClientApi.humanRenderer());
+		EntityRendererRegistry.register(TestMod.TOWNSFOLK, TownsfolkRenderer::new);
 	}
 }

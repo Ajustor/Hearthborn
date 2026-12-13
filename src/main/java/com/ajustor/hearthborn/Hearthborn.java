@@ -69,6 +69,14 @@ public final class Hearthborn implements ModInitializer {
 			}
 			return true;
 		});
+		// Un PNJ humain mort pour de bon laisse son ou sa partenaire libre (un joueur, lui, revient).
+		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+			if (!(entity instanceof net.minecraft.world.entity.player.Player)
+					&& entity.level() instanceof net.minecraft.server.level.ServerLevel level) {
+				com.ajustor.hearthborn.api.Humans.of(entity).ifPresent(human ->
+						com.ajustor.hearthborn.social.Mirror.separate(level.getServer(), human));
+			}
+		});
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			com.ajustor.hearthborn.social.Relations.clear();
 			com.ajustor.hearthborn.social.Pregnancies.clear();

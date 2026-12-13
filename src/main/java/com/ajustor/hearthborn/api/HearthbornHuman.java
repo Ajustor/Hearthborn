@@ -9,8 +9,8 @@ import java.util.Optional;
 
 /**
  * Un humain au sens de Hearthborn : il a un génome et une apparence, peut se marier et avoir des enfants. Les
- * joueurs le sont d'office ; une entité d'un autre mod (villageois MineCities, compagnon Mushoku) le devient en
- * implémentant cette interface. Le code du mod passe toujours par elle, jamais par la classe du joueur.
+ * joueurs le sont d'office ; une entité d'un autre mod (villageois MineCities, compagnon Mushoku) le devient par un
+ * adaptateur ({@link HearthbornRegistrar#human}), ou en implémentant cette interface si le mod dépend de Hearthborn. Le code du mod passe toujours par elle, jamais par la classe du joueur.
  *
  * <p>Pour obtenir l'humain d'une entité quelconque : {@link Humans#of}.
  */
@@ -71,6 +71,23 @@ public interface HearthbornHuman {
 		if (asEntity() instanceof net.minecraft.world.entity.player.Player player) {
 			player.sendSystemMessage(message);
 		}
+	}
+
+	/**
+	 * Le génome de départ de ce PNJ, ou {@code null} pour un génome tiré au hasard. Demandé une seule fois, à sa
+	 * première apparition (côté serveur) : un personnage au physique connu y fixe sa race et ses couleurs, pour que ses
+	 * enfants lui ressemblent. Les gènes qui y manquent sont tirés au hasard.
+	 */
+	default @Nullable Genome startGenome() {
+		return null;
+	}
+
+	/**
+	 * L'apparence de départ de ce PNJ (son sexe surtout), ou {@code null} pour l'apparence par défaut. Demandée une
+	 * seule fois, à sa première apparition (côté serveur).
+	 */
+	default @Nullable Appearance startAppearance() {
+		return null;
 	}
 
 	/** Son nom, pour l'arbre et les messages. */

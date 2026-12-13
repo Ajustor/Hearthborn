@@ -36,6 +36,22 @@ public final class HearthbornClientApi {
 	}
 
 	/**
+	 * Le skin composé d'un humain (64×64, format des skins de joueur : peau du génome, visage, coupe, pilosité, tenue,
+	 * couches de race), pour le poser sur son propre modèle ; rien si l'entité n'est pas un humain ou garde son skin
+	 * Mojang. Les bras fins vont aux corps féminins ({@code appearance().sex()}). Un modèle qui dessine un ventre peut
+	 * le prendre en {@code texOffs(18, 24)}, sur le devant du torse, comme Hearthborn.
+	 */
+	public static java.util.Optional<net.minecraft.resources.Identifier> skin(net.minecraft.world.entity.LivingEntity entity) {
+		if (com.ajustor.hearthborn.client.look.HumanLook.of(entity) == null) {
+			return java.util.Optional.empty();
+		}
+		net.minecraft.world.entity.player.PlayerSkin fallback =
+				net.minecraft.client.resources.DefaultPlayerSkin.get(entity.getUUID());
+		net.minecraft.world.entity.player.PlayerSkin skin = com.ajustor.hearthborn.client.skin.HumanSkins.skin(entity, fallback);
+		return skin == fallback ? java.util.Optional.empty() : java.util.Optional.of(skin.body().texturePath());
+	}
+
+	/**
 	 * Le rendu d'un humain PNJ comme un joueur (skin composé de son génome, couches de Hearthborn), à enregistrer pour
 	 * son type d'entité : {@code EntityRendererRegistry.register(TYPE, HearthbornClientApi.humanRenderer())}.
 	 */

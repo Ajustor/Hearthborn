@@ -42,7 +42,11 @@ public final class HbGenes {
 	/** Donne à cet humain son génome de départ, ou y ajoute les gènes déclarés qui lui manquent. */
 	public static Genome ensureGenome(HearthbornHuman human) {
 		Genome current = human.genome();
-		Genome result = current == null
+		Genome start = current == null ? human.startGenome() : null;
+		Genome result = start != null
+				? com.ajustor.hearthborn.race.RaceRules.normalize(REGISTRY.complete(start, ThreadLocalRandom.current()),
+						com.ajustor.hearthborn.race.RaceStore.SERVER, false)
+				: current == null
 				? com.ajustor.hearthborn.race.RaceRules.normalize(REGISTRY.randomGenome(ThreadLocalRandom.current()),
 						com.ajustor.hearthborn.race.RaceStore.SERVER, true)
 				: com.ajustor.hearthborn.race.RaceRules.normalize(REGISTRY.complete(current, ThreadLocalRandom.current()),

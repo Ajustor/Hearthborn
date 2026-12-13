@@ -29,9 +29,9 @@ repositories {
 }
 
 dependencies {
-	compileOnly("com.ajustor.hearthborn:hearthborn-api:0.1.0+26.3")
+	compileOnly("com.ajustor.hearthborn:hearthborn-api:0.2.0+26.3")
 	// Pour lancer le jeu en développement avec Hearthborn :
-	// runtimeOnly("maven.modrinth:hearthborn:0.1.0+26.3")
+	// runtimeOnly("maven.modrinth:hearthborn:0.2.0+26.3")
 }
 ```
 
@@ -194,26 +194,41 @@ HearthbornEvents.CHILD_BORN.register((child, parents, adopted) -> {
 ## Des PNJ humains
 
 Une entité de votre mod devient un humain au même titre qu'un joueur (génome, apparence, couple, grossesse, enfants,
-arbre généalogique) en implémentant `HearthbornHuman` :
+arbre généalogique) par un **adaptateur** déclaré dans votre plugin. Votre classe d'entité ne mentionne pas
+Hearthborn : elle se charge donc aussi quand il n'est pas installé.
 
 ```java
-public class Companion extends PathfinderMob implements HearthbornHuman {
+// Dans MonPluginHearthborn.register :
+registrar.human(MY_TYPE, entity -> {
+	Companion companion = (Companion) entity;
+	return companion.isRecruited() ? new CompanionHuman(companion) : null; // null : pas un humain
+});
+
+// Une classe à part, chargée seulement avec Hearthborn :
+public record CompanionHuman(Companion companion) implements HearthbornHuman {
 	@Override
 	public LivingEntity asEntity() {
-		return this;
+		return companion;
 	}
 
 	@Override
 	public Consent consent(Request request, HearthbornHuman from) {
-		return affinityWith(from) > 50 ? Consent.ACCEPT : Consent.REFUSE;
+		return companion.affinityWith(from) > 50 ? Consent.ACCEPT : Consent.REFUSE;
 	}
 
 	@Override
 	public boolean adult() {
-		return !isBaby();
+		return !companion.isBaby();
 	}
 }
 ```
+
+Si vos types d'entités sont enregistrés après l'appel des plugins (l'ordre d'initialisation des mods n'est pas
+garanti), déclarez l'adaptateur plus tard, juste après eux, avec `Humans.adapt(MY_TYPE, ...)` : c'est le même.
+
+Si votre mod dépend de Hearthborn de toute façon, l'entité peut aussi implémenter `HearthbornHuman` elle-même.
+Donnez à chaque PNJ son sexe à son apparition (`setAppearance`) : l'apparence par défaut est féminine, et c'est le
+corps féminin qui porte l'enfant.
 
 - `consent` décide de la réponse à une demande. `ASK` demande à un joueur : lui-même s'il en est un, sinon un joueur
   de sa famille connecté (un parent, puis un grand-parent) ; s'il n'y en a aucun, l'humain accepte. Les règles de
@@ -221,11 +236,27 @@ public class Companion extends PathfinderMob implements HearthbornHuman {
 - `adult` : seuls les adultes se fréquentent et ont des enfants.
 - `tell` : les messages qui lui sont destinés (rien par défaut pour un PNJ).
 - Le génome et l'apparence sont stockés par Hearthborn (data attachments) : rien à sauvegarder de votre côté.
-  Sans génome, Hearthborn en tire un au hasard la première fois qu'il en a besoin (une demande, une grossesse) ; pour
-  que vos PNJ aient leur apparence dès leur apparition, donnez-leur en un avec `setGenome(new Genome(Map.of(...)))`.
-  Les gènes qui y manquent sont tirés au hasard la première fois que Hearthborn en a besoin.
+  Un PNJ humain reçoit son génome et son apparence à sa première apparition : `startGenome()` (sinon au hasard ; les
+  gènes qui y manquent sont tirés au hasard) et `startAppearance()` (son sexe surtout ; sinon l'apparence par
+  défaut, féminine). Un personnage au physique connu y fixe sa race et ses couleurs.
 - Pour proposer une étape depuis votre propre logique (un PNJ qui demande en mariage) :
   `HearthbornApi.get().propose(from, to, Request.MARRY)`.
+
+### Un mod qui décide lui-même de ses couples
+
+Un mod qui a déjà ses règles (MineCities : affinité, accord du maire, lit libre) les garde, et Hearthborn les
+inscrit :
+
+- `HearthbornApi.get().refusal(a, b, request)` : ce que Hearthborn refuserait (âge, parenté, étape) ; à vérifier
+  avant de former un couple.
+- `record(a, b, Request.MARRY)` : le couple est inscrit jusqu'à cette étape, sans demander leur avis.
+- `separate(human)` : un divorce. À la mort d'un PNJ humain, Hearthborn défait son couple lui-même.
+- `conceive(mother, father)` à la conception, puis `born(child, mother)` à la naissance : le génome de l'enfant est
+  tiré des deux parents (consanguinité comprise) et gardé par la mère entre les deux ; l'enfant entre dans l'arbre.
+
+Un couple formé ainsi ne connaît ni les effets ni le ventre de la grossesse de Hearthborn. Un couple formé avec les
+objets de Hearthborn (un joueur qui épouse votre PNJ) suit les règles de Hearthborn, et son enfant naît par votre
+`ChildSpawner`.
 
 **L'enfant qui naît** est un enfant de Hearthborn, sauf si un `ChildSpawner` en décide autrement (un villageois dès
 qu'un parent en est un, par exemple) :
@@ -246,6 +277,8 @@ registrar.childSpawner((level, pos, parents, genome, sex, name) -> {
 
 `HearthbornClientApi` :
 
+- `skin(entity)` : le skin génétique (64×64, format joueur) d'un humain, pour le poser sur votre propre modèle et
+  garder vos animations et accessoires. Un ventre se dessine en `texOffs(18, 24)`.
 - `humanRenderer()` : le rendu d'un PNJ humain comme un joueur (skin composé de son génome, parties du corps, ventre) :
   `EntityRendererRegistry.register(MY_TYPE, HearthbornClientApi.humanRenderer())`.
 - `holdEditor(() -> condition)` : retient l'éditeur de première connexion tant que votre écran (un choix de race par

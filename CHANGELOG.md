@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.0 — 2026-12-13
+
+API `hearthborn-api` 0.2.0 (additions only).
+
+### New features
+
+- Companion mods can turn their NPCs into humans with an adapter, without their entity classes depending on Hearthborn
+- A mod that decides its own couples and births (like MineCities) can record them: Hearthborn builds the tree and
+  passes on the genes
+- The genetic skin of any human can be put on a mod's own model
+- A human NPC who dies for good leaves their partner free
+- Human NPCs get their genome and look as soon as they spawn, possibly a fixed one from their mod
+
 ## 0.1.0 — 2026-12-12
 
 First release, for Minecraft 26.3 (Fabric). API `hearthborn-api` 0.1.0.

@@ -54,6 +54,19 @@ public final class Pregnancies {
 			if (entity instanceof LivingEntity living && entity.hasAttached(HbAttachments.PREGNANCY)) {
 				CARRIERS.add(living);
 			}
+			// Un PNJ humain reçoit son génome et son apparence dès sa première apparition (un joueur, à sa venue).
+			if (!(entity instanceof net.minecraft.world.entity.player.Player) && !entity.hasAttached(HbAttachments.GENOME)) {
+				com.ajustor.hearthborn.api.Humans.of(entity).ifPresent(human -> {
+					if (!entity.hasAttached(HbAttachments.APPEARANCE)) {
+						com.ajustor.hearthborn.api.Appearance start = human.startAppearance();
+						if (start != null) {
+							human.setAppearance(start);
+						}
+					}
+					com.ajustor.hearthborn.registry.HbGenes.ensureGenome(human);
+					com.ajustor.hearthborn.body.BodyAttributes.apply(human);
+				});
+			}
 		});
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
 			if (entity instanceof LivingEntity living) {

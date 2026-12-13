@@ -28,6 +28,8 @@ public class FelinePlugin implements HearthbornPlugin {
 	@Override
 	public void register(HearthbornRegistrar registrar) {
 		registrar.gene(new Gene.ContinuousGene(TAIL_LENGTH));
+		// Un PNJ dont la classe ne connaît pas Hearthborn : humain par adaptateur.
+		registrar.human(TestMod.TOWNSFOLK, entity -> new TownsfolkHuman((Townsfolk) entity));
 		registrar.race(Race.of(FELINE)
 				.withSkinPalette(0xF6E4CC, 0xE2B98C, 0xB98256, 0x7A5236)
 				.withBounds(BaseGenes.MELANIN, 0.0, 0.6)

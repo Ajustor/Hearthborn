@@ -1,5 +1,18 @@
 # Journal des versions
 
+## 0.2.0 — 2026-12-13
+
+API `hearthborn-api` 0.2.0 (ajouts seulement).
+
+### Nouveautés
+
+- Les mods compagnons font de leurs PNJ des humains par un adaptateur, sans que leurs entités dépendent de Hearthborn
+- Un mod qui décide lui-même de ses couples et de ses naissances (comme MineCities) peut les inscrire : Hearthborn
+  tient l'arbre et transmet les gènes
+- Le skin génétique d'un humain peut se poser sur le modèle propre d'un mod
+- Un PNJ humain mort pour de bon laisse son ou sa partenaire libre
+- Les PNJ humains reçoivent leur génome et leur apparence dès leur apparition, éventuellement fixés par leur mod
+
 ## 0.1.0 — 2026-12-12
 
 Première version, pour Minecraft 26.3 (Fabric). API `hearthborn-api` 0.1.0.

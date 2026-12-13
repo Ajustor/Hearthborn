@@ -29,9 +29,9 @@ repositories {
 }
 
 dependencies {
-	compileOnly("com.ajustor.hearthborn:hearthborn-api:0.1.0+26.3")
+	compileOnly("com.ajustor.hearthborn:hearthborn-api:0.2.0+26.3")
 	// To run the game in development with Hearthborn:
-	// runtimeOnly("maven.modrinth:hearthborn:0.1.0+26.3")
+	// runtimeOnly("maven.modrinth:hearthborn:0.2.0+26.3")
 }
 ```
 
@@ -190,38 +190,67 @@ HearthbornEvents.CHILD_BORN.register((child, parents, adopted) -> {
 ## Human NPCs
 
 An entity from your mod becomes a human just like a player (genome, look, couple, pregnancy, children, family tree) by
-implementing `HearthbornHuman`:
+through an **adapter** declared in your plugin. Your entity class never mentions Hearthborn, so it still loads when
+Hearthborn is not installed.
 
 ```java
-public class Companion extends PathfinderMob implements HearthbornHuman {
+// In MyHearthbornPlugin.register:
+registrar.human(MY_TYPE, entity -> {
+	Companion companion = (Companion) entity;
+	return companion.isRecruited() ? new CompanionHuman(companion) : null; // null: not a human
+});
+
+// A separate class, only loaded with Hearthborn:
+public record CompanionHuman(Companion companion) implements HearthbornHuman {
 	@Override
 	public LivingEntity asEntity() {
-		return this;
+		return companion;
 	}
 
 	@Override
 	public Consent consent(Request request, HearthbornHuman from) {
-		return affinityWith(from) > 50 ? Consent.ACCEPT : Consent.REFUSE;
+		return companion.affinityWith(from) > 50 ? Consent.ACCEPT : Consent.REFUSE;
 	}
 
 	@Override
 	public boolean adult() {
-		return !isBaby();
+		return !companion.isBaby();
 	}
 }
 ```
+
+If your entity types are registered after the plugins are called (mod initialisation order is not guaranteed),
+declare the adapter later, right after them, with `Humans.adapt(MY_TYPE, ...)`: it is the same thing.
+
+If your mod depends on Hearthborn anyway, the entity may implement `HearthbornHuman` itself. Give each NPC its sex
+when it spawns (`setAppearance`): the default look is female, and the female body carries the child.
 
 - `consent` decides the answer to a request. `ASK` asks a player: themselves if they are one, otherwise an online
   player from their family (a parent, then a grandparent); if there is none, the human accepts. Hearthborn's rules
   (age, kinship, stages, pregnancy) are checked first.
 - `adult`: only adults court and have children.
 - `tell`: messages meant for them (ignored by default for an NPC).
-- Genome and look are stored by Hearthborn (data attachments): nothing to save on your side. Without a genome,
-  Hearthborn rolls one the first time it needs it (a request, a pregnancy); to have your NPCs look right as soon as
-  they spawn, give them one with `setGenome(new Genome(Map.of(...)))`. Missing genes are rolled the first time
-  Hearthborn needs them.
+- Genome and look are stored by Hearthborn (data attachments): nothing to save on your side. A human NPC gets
+  its genome and look when it first spawns: `startGenome()` (otherwise random; missing genes are rolled) and
+  `startAppearance()` (its sex above all; otherwise the default, female look). A character with a known look fixes
+  its race and colours there.
 - To propose a step from your own logic (an NPC proposing marriage):
   `HearthbornApi.get().propose(from, to, Request.MARRY)`.
+
+### A mod that decides its own couples
+
+A mod that already has its own rules (MineCities: affinity, the mayor's approval, a free bed) keeps them, and
+Hearthborn records the outcome:
+
+- `HearthbornApi.get().refusal(a, b, request)`: what Hearthborn would refuse (age, kinship, stage); check it before
+  forming a couple.
+- `record(a, b, Request.MARRY)`: the couple is recorded up to that stage, without asking.
+- `separate(human)`: a divorce. When a human NPC dies, Hearthborn ends its couple by itself.
+- `conceive(mother, father)` at conception, then `born(child, mother)` at birth: the child's genome is drawn from both
+  parents (inbreeding included) and kept by the mother in between; the child joins the tree.
+
+Such a couple gets neither Hearthborn's pregnancy effects nor its belly. A couple formed with Hearthborn's items (a
+player marrying your NPC) follows Hearthborn's rules, and its child is born through your `ChildSpawner`.
 
 **The child that is born** is a Hearthborn child, unless a `ChildSpawner` decides otherwise (a villager as soon as a
 parent is one, for instance):
@@ -242,6 +271,8 @@ registrar.childSpawner((level, pos, parents, genome, sex, name) -> {
 
 `HearthbornClientApi`:
 
+- `skin(entity)`: a human's genetic skin (64×64, player format), to put on your own model and keep your animations
+  and accessories. A belly can sample `texOffs(18, 24)`.
 - `humanRenderer()`: renders a human NPC like a player (skin composed from its genome, body parts, belly):
   `EntityRendererRegistry.register(MY_TYPE, HearthbornClientApi.humanRenderer())`.
 - `holdEditor(() -> condition)`: holds back the first-join editor until your own screen (a race choice, for

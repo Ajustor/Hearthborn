@@ -70,5 +70,41 @@ public final class HearthbornApi {
 		 * vérifiées, puis {@link HearthbornHuman#consent} de {@code to} décide.
 		 */
 		void propose(HearthbornHuman from, HearthbornHuman to, com.ajustor.hearthborn.api.family.Request request);
+
+		/**
+		 * Pourquoi Hearthborn refuserait cette demande (serveur) : âge, parenté trop proche, étape, et pour un enfant
+		 * le couple, les corps, la fertilité, une grossesse en cours. Vide : rien ne s'y oppose. Pour un mod qui
+		 * décide lui-même de ses couples, avant de les {@link #record inscrire}.
+		 */
+		Optional<net.minecraft.network.chat.Component> refusal(HearthbornHuman from, HearthbornHuman to,
+				com.ajustor.hearthborn.api.family.Request request);
+
+		/**
+		 * Inscrit un couple décidé par un autre mod (serveur), sans demander leur avis : jusqu'à l'étape
+		 * {@code request} (MARRY passe aussi par la fréquentation et les fiançailles). Les règles de Hearthborn
+		 * s'appliquent toujours ({@link #refusal}).
+		 *
+		 * @return le couple en est à cette étape (rien n'est changé s'il y était déjà)
+		 */
+		boolean record(HearthbornHuman a, HearthbornHuman b, com.ajustor.hearthborn.api.family.Request request);
+
+		/** Défait le couple de cet humain (divorce, mort), sans message. Rien s'il n'est pas en couple. */
+		void separate(HearthbornHuman human);
+
+		/**
+		 * Une grossesse menée par un autre mod (serveur) : le génome de l'enfant est tiré maintenant, de ces deux
+		 * parents présents, et gardé par la mère jusqu'à {@link #born}. Pas d'effets ni de ventre de Hearthborn.
+		 */
+		void conceive(HearthbornHuman mother, HearthbornHuman father);
+
+		/**
+		 * Une naissance menée par un autre mod (serveur) : l'enfant reçoit le génome tiré à la conception (sinon un
+		 * mélange de sa mère et d'un inconnu), entre dans l'arbre et déclenche
+		 * {@link com.ajustor.hearthborn.api.event.HearthbornEvents#CHILD_BORN}. Son sexe est celui de son apparence :
+		 * donnez-la-lui avant.
+		 *
+		 * @return le génome de l'enfant
+		 */
+		Genome born(HearthbornHuman child, HearthbornHuman mother);
 	}
 }

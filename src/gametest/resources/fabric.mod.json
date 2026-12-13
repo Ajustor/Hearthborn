@@ -16,7 +16,8 @@
 			"com.ajustor.hearthborn.gametest.LanguageTest",
 			"com.ajustor.hearthborn.gametest.RaceTest",
 			"com.ajustor.hearthborn.gametest.FamilyTest",
-			"com.ajustor.hearthborn.gametest.HouseholdTest"
+			"com.ajustor.hearthborn.gametest.HouseholdTest",
+			"com.ajustor.hearthborn.gametest.MirrorTest"
 		],
 		"hearthborn": [
 			"com.ajustor.hearthborn.gametest.testmod.FelinePlugin"

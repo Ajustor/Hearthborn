@@ -39,6 +39,12 @@ public final class HbPlugins {
 			}
 
 			@Override
+			public void human(net.minecraft.world.entity.EntityType<?> type,
+					java.util.function.Function<net.minecraft.world.entity.Entity, com.ajustor.hearthborn.api.HearthbornHuman> adapter) {
+				com.ajustor.hearthborn.api.Humans.adapt(type, adapter);
+			}
+
+			@Override
 			public void childSpawner(com.ajustor.hearthborn.api.family.ChildSpawner spawner) {
 				com.ajustor.hearthborn.child.Children.SPAWNERS.add(spawner);
 			}

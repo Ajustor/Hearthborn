@@ -60,7 +60,12 @@ public final class Children {
 			child = entity;
 		} else {
 			child.setGenome(genome);
-			child.asEntity().setCustomName(Component.literal(name));
+			if (!child.appearance().customized()) {
+				child.setAppearance(appearance(sex, present));
+			}
+			if (child.asEntity().getCustomName() == null) {
+				child.asEntity().setCustomName(Component.literal(name));
+			}
 			BodyAttributes.apply(child);
 		}
 		FamilyData data = FamilyData.get(level.getServer());

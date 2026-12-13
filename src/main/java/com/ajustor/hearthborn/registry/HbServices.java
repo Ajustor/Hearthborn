@@ -106,4 +106,38 @@ public final class HbServices implements HearthbornApi.Services {
 			com.ajustor.hearthborn.social.Relations.propose(level.getServer(), from, to, request);
 		}
 	}
+
+	private static net.minecraft.server.MinecraftServer server(com.ajustor.hearthborn.api.HearthbornHuman human) {
+		if (human.asEntity().level() instanceof net.minecraft.server.level.ServerLevel level) {
+			return level.getServer();
+		}
+		throw new IllegalStateException("Côté serveur seulement");
+	}
+
+	@Override
+	public Optional<net.minecraft.network.chat.Component> refusal(com.ajustor.hearthborn.api.HearthbornHuman from,
+			com.ajustor.hearthborn.api.HearthbornHuman to, com.ajustor.hearthborn.api.family.Request request) {
+		return com.ajustor.hearthborn.social.Relations.refusal(server(from), from, to, request);
+	}
+
+	@Override
+	public boolean record(com.ajustor.hearthborn.api.HearthbornHuman a, com.ajustor.hearthborn.api.HearthbornHuman b,
+			com.ajustor.hearthborn.api.family.Request request) {
+		return com.ajustor.hearthborn.social.Mirror.record(server(a), a, b, request);
+	}
+
+	@Override
+	public void separate(com.ajustor.hearthborn.api.HearthbornHuman human) {
+		com.ajustor.hearthborn.social.Mirror.separate(server(human), human);
+	}
+
+	@Override
+	public void conceive(com.ajustor.hearthborn.api.HearthbornHuman mother, com.ajustor.hearthborn.api.HearthbornHuman father) {
+		com.ajustor.hearthborn.social.Mirror.conceive(server(mother), mother, father);
+	}
+
+	@Override
+	public Genome born(com.ajustor.hearthborn.api.HearthbornHuman child, com.ajustor.hearthborn.api.HearthbornHuman mother) {
+		return com.ajustor.hearthborn.social.Mirror.born(server(child), child, mother);
+	}
 }
