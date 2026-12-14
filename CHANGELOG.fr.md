@@ -1,5 +1,19 @@
 # Journal des versions
 
+## 0.4.0 — 2026-12-14
+
+API `hearthborn-api` 0.4.0 : `Appearance` gagne `accessory`, `marks`, `hairDye` et `outfitColor` (l'ancien
+constructeur reste).
+
+### Nouveautés
+
+- Éditeur : cinq coupes (tresses, chignon, carré, bouclés, crête), trois pilosités (bouc, barbe de trois jours,
+  favoris), trois tenues (robe longue, tablier, cape de voyage)
+- Accessoires : lunettes, boucles d'oreilles, bandeau, fleur, écharpe
+- Marques du visage : taches de rousseur, grain de beauté, cicatrice, joues rosées
+- Teinture des cheveux (elle ne s'hérite pas) et couleur de la tenue, parmi les seize couleurs du jeu
+- L'éditeur est centré ; le personnage ne suit plus la souris, on le tourne en le faisant glisser ou avec les flèches
+
 ## 0.3.0 — 2026-12-13
 
 API `hearthborn-api` 0.3.0 (sans changement depuis 0.2.0).

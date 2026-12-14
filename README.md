@@ -4,7 +4,8 @@ Des humains personnalisables, des couples et des familles dans Minecraft **26.3*
 [English version](README.en.md)
 
 - **Un corps à soi** : sexe, carrure (épaules, hanches, poitrine pour tous les corps), taille, peau, cheveux, yeux,
-  visage, coupe, pilosité et tenue, dans un éditeur qui s'ouvre à la première connexion. Le style reste celui de
+  visage, coupe (et sa teinture), pilosité, tenue (et sa couleur), accessoire et marques du visage, dans un éditeur
+  qui s'ouvre à la première connexion ; on y tourne son personnage pour le voir sous tous les angles. Le style reste celui de
   Minecraft (skins 64×64), et chacun voit l'apparence des autres en multijoueur.
 - **Un génome visible** : la taille, la peau, les cheveux, les yeux et le visage viennent de gènes. Un enfant hérite de
   ses deux parents : mélange et légère mutation pour les traits continus, Mendel pour les traits rares (gaucher, yeux

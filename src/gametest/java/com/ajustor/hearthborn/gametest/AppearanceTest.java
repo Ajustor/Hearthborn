@@ -31,7 +31,22 @@ import java.util.SplittableRandom;
  */
 public class AppearanceTest implements FabricClientGameTest {
 	private static final Appearance PLAYER_LOOK =
-			new Appearance(Sex.FEMALE, 0.4, 0.7, 0.6, "hearthborn:long", "", "hearthborn:dress", false, false);
+			new Appearance(Sex.FEMALE, 0.4, 0.7, 0.6, "hearthborn:long", "", "hearthborn:dress", false, false,
+					"hearthborn:glasses", "hearthborn:freckles", 0x3C44AA, 0x169C9C);
+	/** Une galerie : chaque nouvelle coupe, pilosité, tenue, accessoire, marque et teinture, sur un mannequin. */
+	private static final java.util.List<Appearance> GALLERY = java.util.List.of(
+			new Appearance(Sex.FEMALE, 0.5, 0.6, 0.5, "hearthborn:braids", "", "hearthborn:apron", false, true,
+					"hearthborn:earrings", "hearthborn:blush", Appearance.NATURAL, Appearance.NATURAL),
+			new Appearance(Sex.MALE, 0.7, 0.4, 0.0, "hearthborn:mohawk", "hearthborn:goatee", "hearthborn:cloak", false, true,
+					"", "hearthborn:scar", 0x80C71F, Appearance.NATURAL),
+			new Appearance(Sex.FEMALE, 0.4, 0.6, 0.6, "hearthborn:bun", "", "hearthborn:robe", false, true,
+					"hearthborn:flower", "hearthborn:mole", Appearance.NATURAL, 0xB02E26),
+			new Appearance(Sex.MALE, 0.6, 0.5, 0.1, "hearthborn:curly", "hearthborn:stubble", "hearthborn:tunic", false, true,
+					"hearthborn:scarf", "", Appearance.NATURAL, 0xF9801D),
+			new Appearance(Sex.FEMALE, 0.5, 0.5, 0.4, "hearthborn:bob", "", "hearthborn:noble", false, true,
+					"hearthborn:headband", "hearthborn:freckles", 0xF38BAA, Appearance.NATURAL),
+			new Appearance(Sex.MALE, 0.8, 0.4, 0.0, "hearthborn:short", "hearthborn:sideburns", "hearthborn:worker", false, true,
+					"hearthborn:glasses", "", 0xF9FFFE, 0x8932B8));
 	private static final Appearance MANNEQUIN_LOOK =
 			new Appearance(Sex.MALE, 0.8, 0.4, 0.0, "hearthborn:short", "hearthborn:beard", "hearthborn:worker", false, true);
 
@@ -62,6 +77,16 @@ public class AppearanceTest implements FabricClientGameTest {
 			context.waitForScreen(EditorScreen.class);
 			context.waitTicks(5);
 			context.takeScreenshot("editor_first_join");
+			// Le personnage ne suit pas la souris ; la flèche le tourne (deux fois : de profil).
+			context.runOnClient(mc -> {
+				for (int i = 0; i < 2; i++) {
+					mc.gui.screen().children().stream()
+							.filter(c -> c instanceof net.minecraft.client.gui.components.Button b && b.getMessage().getString().equals("▶"))
+							.map(c -> (net.minecraft.client.gui.components.Button) c).findFirst().orElseThrow().onPress(null);
+				}
+			});
+			context.waitTicks(3);
+			context.takeScreenshot("editor_turned");
 
 			// Ce que l'éditeur envoie : le serveur garde les gènes éditables, ignore le gène forgé et la fertilité.
 			context.runOnClient(mc -> ClientPlayNetworking.send(new HbNetwork.SaveCharacter(PLAYER_LOOK, Map.of(
@@ -105,6 +130,30 @@ public class AppearanceTest implements FabricClientGameTest {
 					new AABB(-5, -64, -5, 5, -50, 10)).getFirst().getAttached(HbAttachments.APPEARANCE));
 			check(MANNEQUIN_LOOK.equals(otherSeen), "Le client ne voit pas l'apparence de l'autre : " + otherSeen);
 			context.takeScreenshot("other_human");
+
+			// La galerie des nouvelles apparences, face au joueur.
+			// Un mannequin ne meurt pas d'un /kill : on le retire.
+			server.runOnServer(s -> s.overworld().getEntitiesOfClass(Mannequin.class, new AABB(-10, -64, -5, 10, -50, 10))
+					.forEach(net.minecraft.world.entity.Entity::discard));
+			context.waitTicks(2);
+			for (int i = 0; i < GALLERY.size(); i++) {
+				server.runCommand("summon minecraft:mannequin " + (-3.75 + i * 1.5) + " -60 4 {Rotation:[180f,0f]}");
+			}
+			context.waitTicks(5);
+			server.runOnServer(s -> {
+				var all = s.overworld().getEntitiesOfClass(Mannequin.class, new AABB(-10, -64, -5, 10, -50, 10));
+				all.sort(java.util.Comparator.comparingDouble(Mannequin::getX));
+				check(all.size() == GALLERY.size(), "Mannequins de la galerie : " + all.size());
+				for (int i = 0; i < all.size(); i++) {
+					all.get(i).setAttached(HbAttachments.GENOME, HbGenes.REGISTRY.randomGenome(new SplittableRandom(100 + i)));
+					all.get(i).setAttached(HbAttachments.APPEARANCE, GALLERY.get(i));
+				}
+			});
+			server.runCommand("tp @a 0 -60 -1 0 10");
+			context.runOnClient(mc -> { if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle(); });
+			context.waitTicks(15);
+			context.takeScreenshot("gallery");
+			context.runOnClient(mc -> { if (mc.gui.hud.isHidden()) mc.gui.hud.toggle(); });
 		}
 		try (TestSingleplayerContext world = save.open()) {
 			context.waitTicks(20);

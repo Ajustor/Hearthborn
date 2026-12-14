@@ -31,8 +31,8 @@ public final class HumanSkins {
 	private static final int CACHE_SIZE = 128;
 
 	/** Ce qui décide du skin. Le génome entier n'y est pas : seul ce qui se voit compte. */
-	private record Key(Phenotype phenotype, Sex sex, String hair, String facialHair, String outfit,
-			List<com.ajustor.hearthborn.api.race.Race.Layer> raceLayers) {
+	private record Key(Phenotype phenotype, Sex sex, String hair, String facialHair, String outfit, int outfitColor,
+			String accessory, String marks, List<com.ajustor.hearthborn.api.race.Race.Layer> raceLayers) {
 		Key {
 			// Seules les couleurs et le visage changent la texture.
 			phenotype = new Phenotype(phenotype.skin(), phenotype.hair(), phenotype.eyes(), phenotype.otherEye(),
@@ -63,10 +63,16 @@ public final class HumanSkins {
 		}
 		Appearance a = look.appearance();
 		Phenotype phenotype = look.phenotype();
+		// Des cheveux teints : la teinture remplace la couleur des gènes (sourcils compris), sans s'hériter.
+		if (a.hairDye() != Appearance.NATURAL) {
+			phenotype = new Phenotype(phenotype.skin(), a.hairDye(), phenotype.eyes(), phenotype.otherEye(), phenotype.face(),
+					phenotype.scale(), phenotype.width(), phenotype.leftHanded());
+		}
 		List<com.ajustor.hearthborn.api.race.Race.Layer> raceLayers =
 				look.race().map(com.ajustor.hearthborn.api.race.Race::layers).orElse(List.of());
 		Identifier texture = TEXTURES.computeIfAbsent(
-				new Key(phenotype, a.sex(), a.hair(), a.facialHair(), a.outfit(), raceLayers), HumanSkins::compose);
+				new Key(phenotype, a.sex(), a.hair(), a.facialHair(), a.outfit(), a.outfitColor(), a.accessory(), a.marks(),
+						raceLayers), HumanSkins::compose);
 		ClientAsset.ResourceTexture asset = new ClientAsset.ResourceTexture(texture, texture);
 		return new PlayerSkin(asset, original.cape(), original.elytra(),
 				a.sex() == Sex.FEMALE ? PlayerModelType.SLIM : PlayerModelType.WIDE, original.secure());
@@ -83,9 +89,12 @@ public final class HumanSkins {
 			});
 		}
 		add(layers, LayerLibrary.FACE, "hearthborn:face_" + key.phenotype().face(), Tint.FACE);
-		add(layers, LayerLibrary.OUTFIT, key.outfit(), Tint.NONE);
+		add(layers, LayerLibrary.MARKS, key.marks(), Tint.NONE);
+		LayerLibrary.pixels(LayerLibrary.OUTFIT, key.outfit()).ifPresent(p -> layers.add(new Layer(
+				key.outfitColor() == Appearance.NATURAL ? p : SkinCompositor.recolor(p, key.outfitColor()), Tint.NONE)));
 		add(layers, LayerLibrary.FACIAL_HAIR, key.facialHair(), Tint.HAIR);
 		add(layers, LayerLibrary.HAIR, key.hair(), Tint.HAIR);
+		add(layers, LayerLibrary.ACCESSORY, key.accessory(), Tint.NONE);
 		int[] argb = SkinCompositor.compose(layers, key.phenotype(), key.sex() == Sex.FEMALE);
 
 		int size = SkinCompositor.SIZE;

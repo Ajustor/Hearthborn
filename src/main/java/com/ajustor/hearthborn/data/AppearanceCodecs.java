@@ -17,7 +17,11 @@ public final class AppearanceCodecs {
 			Codec.STRING.optionalFieldOf("facial_hair", "").forGetter(Appearance::facialHair),
 			Codec.STRING.optionalFieldOf("outfit", "").forGetter(Appearance::outfit),
 			Codec.BOOL.optionalFieldOf("mojang_skin", false).forGetter(Appearance::mojangSkin),
-			Codec.BOOL.optionalFieldOf("customized", false).forGetter(Appearance::customized)
+			Codec.BOOL.optionalFieldOf("customized", false).forGetter(Appearance::customized),
+			Codec.STRING.optionalFieldOf("accessory", "").forGetter(Appearance::accessory),
+			Codec.STRING.optionalFieldOf("marks", "").forGetter(Appearance::marks),
+			Codec.INT.optionalFieldOf("hair_dye", Appearance.NATURAL).forGetter(Appearance::hairDye),
+			Codec.INT.optionalFieldOf("outfit_color", Appearance.NATURAL).forGetter(Appearance::outfitColor)
 	).apply(i, Appearance::new));
 
 	private AppearanceCodecs() {

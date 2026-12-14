@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.4.0 — 2026-12-14
+
+API `hearthborn-api` 0.4.0: `Appearance` gains `accessory`, `marks`, `hairDye` and `outfitColor` (the old constructor
+stays).
+
+### New features
+
+- Editor: five haircuts (braids, bun, bob, curly, mohawk), three facial hair styles (goatee, stubble, sideburns), three
+  outfits (long robe, apron, travel cloak)
+- Accessories: glasses, earrings, headband, flower, scarf
+- Face marks: freckles, beauty mark, scar, rosy cheeks
+- Hair dye (not inherited) and outfit colour, from the game's sixteen colours
+- The editor is centred; the character no longer follows the mouse, you turn it by dragging or with the arrows
+
 ## 0.3.0 — 2026-12-13
 
 API `hearthborn-api` 0.3.0 (no change since 0.2.0).

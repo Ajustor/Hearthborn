@@ -93,7 +93,8 @@ public final class HbNetwork {
 
 	static Appearance sanitize(Appearance a) {
 		return new Appearance(a.sex(), a.shoulders(), a.hips(), a.chest(), layerId(a.hair()), layerId(a.facialHair()),
-				layerId(a.outfit()), a.mojangSkin(), a.customized());
+				layerId(a.outfit()), a.mojangSkin(), a.customized(), layerId(a.accessory()), layerId(a.marks()), a.hairDye(),
+				a.outfitColor());
 	}
 
 	static void save(HearthbornHuman human, SaveCharacter payload) {

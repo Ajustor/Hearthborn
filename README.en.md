@@ -4,7 +4,8 @@ Customisable humans, couples and families in Minecraft **26.3** (Fabric, Java 25
 [Version française](README.md)
 
 - **A body of your own**: sex, build (shoulders, hips, and a chest slider for every body), height, skin, hair, eyes,
-  face, haircut, facial hair and outfit, in an editor that opens on your first join. The style stays Minecraft's own
+  face, haircut (and its dye), facial hair, outfit (and its colour), accessory and face marks, in an editor that opens on
+  your first join, where you can turn your character to see it from every side. The style stays Minecraft's own
   (64×64 skins), and everyone sees everyone else's look in multiplayer.
 - **A visible genome**: height, skin, hair, eyes and face come from genes. A child inherits from both parents: a blend
   plus a small mutation for continuous traits, Mendel for rare ones (left-handedness, two-coloured eyes, infertility).

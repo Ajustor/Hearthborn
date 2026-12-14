@@ -62,4 +62,27 @@ class SkinCompositorTest {
 		assertEquals(0, out[20 * S + 54]);
 		assertEquals(0xFFAA0000, out[20 * S + 47]);
 	}
+
+	@org.junit.jupiter.api.Test
+	void recolorDyesTheMainClothEverywhereButKeepsOthers() {
+		int[] outfit = blank();
+		int shirt = 0xFF46703C; // vert
+		int belt = 0xFF323232; // gris
+		int gold = 0xFFE6C896; // ceinture dorée
+		int trousers = 0xFF6E5032;
+		outfit[20 * S + 20] = shirt;
+		outfit[20 * S + 21] = shirt;
+		outfit[24 * S + 20] = belt;
+		outfit[25 * S + 20] = gold;
+		outfit[20 * S + 4] = trousers; // jambe droite
+		outfit[21 * S + 4] = 0xFF3C6034; // une jupe du même vert, plus sombre
+		int[] out = SkinCompositor.recolor(outfit, 0x3060C0);
+		float[] hsv = com.ajustor.hearthborn.appearance.SkinCompositorAccess.hsv(out[20 * S + 20]);
+		assertEquals(0.611f, hsv[0], 0.02f); // bleu
+		assertEquals(0.611f, com.ajustor.hearthborn.appearance.SkinCompositorAccess.hsv(out[21 * S + 4])[0], 0.02f);
+		assertEquals(belt, out[24 * S + 20]);
+		assertEquals(gold, out[25 * S + 20]);
+		assertEquals(trousers, out[20 * S + 4]);
+		assertEquals(0xFF000000, out[20 * S + 20] & 0xFF000000);
+	}
 }

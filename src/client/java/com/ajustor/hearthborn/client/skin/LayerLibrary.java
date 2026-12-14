@@ -25,6 +25,8 @@ public final class LayerLibrary {
 	public static final String HAIR = "hair";
 	public static final String FACIAL_HAIR = "facial_hair";
 	public static final String OUTFIT = "outfit";
+	public static final String ACCESSORY = "accessory";
+	public static final String MARKS = "marks";
 
 	private static final Map<Identifier, Optional<int[]>> PIXELS = new HashMap<>();
 

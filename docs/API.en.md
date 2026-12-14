@@ -29,9 +29,9 @@ repositories {
 }
 
 dependencies {
-	compileOnly("com.ajustor.hearthborn:hearthborn-api:0.3.0+26.3")
+	compileOnly("com.ajustor.hearthborn:hearthborn-api:0.4.0+26.3")
 	// To run the game in development with Hearthborn:
-	// runtimeOnly("maven.modrinth:hearthborn:0.3.0+26.3")
+	// runtimeOnly("maven.modrinth:hearthborn:0.4.0+26.3")
 }
 ```
 
@@ -154,7 +154,7 @@ A body part is a JSON model in a resource pack: `assets/<namespace>/hearthborn/b
 ## Texture layers
 
 A layer is a 64×64 skin-format PNG in `assets/<namespace>/textures/hearthborn/<kind>/<name>.png`. Hearthborn's kinds
-are `hair`, `facial_hair` and `outfit` (offered in the editor); a race can add layers of any kind (`markings`, for
+are `hair`, `facial_hair`, `outfit`, `accessory` and `marks` (offered in the editor); a race can add layers of any kind (`markings`, for
 instance) with `Race.Layer(kind, id, tint)`. A mod or resource pack that adds haircuts or outfits needs no code.
 
 ## Editor constraints

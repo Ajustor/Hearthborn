@@ -29,9 +29,9 @@ repositories {
 }
 
 dependencies {
-	compileOnly("com.ajustor.hearthborn:hearthborn-api:0.3.0+26.3")
+	compileOnly("com.ajustor.hearthborn:hearthborn-api:0.4.0+26.3")
 	// Pour lancer le jeu en développement avec Hearthborn :
-	// runtimeOnly("maven.modrinth:hearthborn:0.3.0+26.3")
+	// runtimeOnly("maven.modrinth:hearthborn:0.4.0+26.3")
 }
 ```
 
@@ -157,7 +157,7 @@ Une partie du corps est un modèle en JSON dans un pack de ressources :
 ## Couches de texture
 
 Une couche est un PNG 64×64 au format d'un skin, dans `assets/<namespace>/textures/hearthborn/<sorte>/<nom>.png`.
-Les sortes de Hearthborn sont `hair`, `facial_hair` et `outfit` (proposées dans l'éditeur) ; une race peut ajouter des
+Les sortes de Hearthborn sont `hair`, `facial_hair`, `outfit`, `accessory` et `marks` (proposées dans l'éditeur) ; une race peut ajouter des
 couches de n'importe quelle sorte (`markings` par exemple) avec `Race.Layer(kind, id, tint)`. Un mod ou un pack de
 ressources qui ajoute des coupes ou des tenues n'a besoin d'aucun code.
 

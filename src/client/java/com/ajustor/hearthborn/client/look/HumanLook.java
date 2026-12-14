@@ -39,8 +39,7 @@ public record HumanLook(Genome genome, Appearance appearance) {
 		// Un enfant n'a pas encore de poitrine.
 		if (entity instanceof com.ajustor.hearthborn.child.HearthbornChild child
 				&& child.stage() != com.ajustor.hearthborn.child.Stage.ADULT) {
-			appearance = new Appearance(appearance.sex(), appearance.shoulders(), appearance.hips(), 0, appearance.hair(),
-					appearance.facialHair(), appearance.outfit(), appearance.mojangSkin(), appearance.customized());
+			appearance = appearance.withChest(0);
 		}
 		return new HumanLook(genome, appearance);
 	}

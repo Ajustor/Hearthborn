@@ -21,7 +21,6 @@ import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 
@@ -33,13 +32,20 @@ import java.util.function.DoubleConsumer;
 import java.util.function.DoubleFunction;
 
 /**
- * L'éditeur de personnage : à gauche le joueur tel qu'il sera, à droite le corps (sexe, taille, corpulence,
- * épaules, hanches, poitrine, peau, visage) puis les teintes et les couches (cheveux, yeux, coupe, pilosité, tenue). Rien
- * n'est envoyé avant « Valider » : l'aperçu montre un brouillon.
+ * L'éditeur de personnage, centré : le joueur tel qu'il sera (immobile ; on le tourne en le faisant glisser, ou par les
+ * flèches), puis le corps (sexe, taille, corpulence, épaules, hanches, poitrine, peau, visage, marques, accessoire), et
+ * les teintes et les couches (cheveux, teinture, yeux, coupe, pilosité, tenue et sa couleur). Rien n'est envoyé avant
+ * « Valider » : l'aperçu montre un brouillon.
  */
 public class EditorScreen extends Screen {
-	private static final int ROW = 22;
 	private static final int TOP = 32;
+	/** Une rangée : 22 pixels si l'écran est assez haut, moins sinon (au plus serré, 16). */
+	private int row = 22;
+	/** L'angle de l'aperçu (0 : de face) ; le glisser ou les flèches le changent. */
+	private float yaw;
+	private boolean turning;
+	/** Le bloc centré : aperçu à gauche, puis les deux colonnes. */
+	private int left;
 
 	private final Genome original;
 	private String race;
@@ -51,6 +57,10 @@ public class EditorScreen extends Screen {
 	private String hair;
 	private String facialHair;
 	private String outfit;
+	private String accessory;
+	private String marks;
+	private int hairDye;
+	private int outfitColor;
 	private boolean mojangSkin;
 
 	public EditorScreen() {
@@ -71,12 +81,17 @@ public class EditorScreen extends Screen {
 		hair = a.hair();
 		facialHair = a.facialHair();
 		outfit = a.outfit();
+		accessory = a.accessory();
+		marks = a.marks();
+		hairDye = a.hairDye();
+		outfitColor = a.outfitColor();
 		mojangSkin = a.mojangSkin();
 		updateDraft();
 	}
 
 	private Appearance appearance() {
-		return new Appearance(sex, shoulders, hips, chest, hair, facialHair, outfit, mojangSkin, true);
+		return new Appearance(sex, shoulders, hips, chest, hair, facialHair, outfit, mojangSkin, true, accessory, marks,
+				hairDye, outfitColor);
 	}
 
 	/** Le génome de départ du brouillon : l'original, passé dans la race choisie s'il en a changé. */
@@ -116,23 +131,37 @@ public class EditorScreen extends Screen {
 	}
 
 	private int columnWidth() {
-		return Math.max(100, Math.min(150, (width - previewWidth() - 30) / 2));
+		return Math.max(100, Math.min(160, (width - previewWidth() - 30) / 2));
+	}
+
+	/** La hauteur d'un bouton : 20, moins si les rangées sont serrées. */
+	private int buttonHeight() {
+		return Math.min(20, row - 2);
+	}
+
+	private boolean inPreview(double x, double y) {
+		return x >= left && x < left + previewWidth() + 4 && y >= TOP - 4 && y < height - 34;
 	}
 
 	@Override
 	protected void init() {
 		int col = columnWidth();
-		int x1 = previewWidth() + 10;
+		int pw = previewWidth();
+		left = Math.max(6, (width - (pw + 10 + col + 6 + col)) / 2);
+		int x1 = left + pw + 10;
 		int x2 = x1 + col + 6;
+		// Assez de place pour la plus longue colonne (11 rangées avec la race), au-dessus des boutons du bas.
+		row = Math.clamp((height - TOP - 34) / 11, 16, 22);
+		int bh = buttonHeight();
 		int y = TOP;
 
 		addRenderableWidget(CycleButton.builder((Sex s) -> Component.translatable("hearthborn.sex." + s.id()), sex)
 				.withValues(List.of(Sex.values()))
-				.create(x1, y, col, 20, Component.translatable("hearthborn.editor.sex"), (b, v) -> {
+				.create(x1, y, col, bh, Component.translatable("hearthborn.editor.sex"), (b, v) -> {
 					sex = v;
 					updateDraft();
 				}));
-		y += ROW;
+		y += row;
 		y = gene(x1, y, col, BaseGenes.HEIGHT, "height",
 				v -> Component.literal(Math.round((Phenotype.MIN_SCALE + (Phenotype.MAX_SCALE - Phenotype.MIN_SCALE) * v) * 100) + " %"));
 		y = gene(x1, y, col, BaseGenes.BUILD, "build", EditorScreen::percent);
@@ -140,8 +169,10 @@ public class EditorScreen extends Screen {
 		y = slider(x1, y, col, "hips", hips, v -> hips = v, EditorScreen::percent);
 		y = slider(x1, y, col, "chest", chest, v -> chest = v, EditorScreen::percent);
 		y = gene(x1, y, col, BaseGenes.MELANIN, "skin", EditorScreen::percent);
-		gene(x1, y, col, BaseGenes.FACE, "face",
+		y = gene(x1, y, col, BaseGenes.FACE, "face",
 				v -> Component.literal(String.valueOf(1 + Math.min(Phenotype.FACES - 1, (int) (v * Phenotype.FACES)))));
+		y = layer(x1, y, col, LayerLibrary.MARKS, "marks", marks, v -> marks = v, true);
+		layer(x1, y, col, LayerLibrary.ACCESSORY, "accessory", accessory, v -> accessory = v, true);
 
 		y = TOP;
 		List<String> races = RaceStore.CLIENT.all().stream().filter(Race::selectable).map(Race::id)
@@ -154,26 +185,38 @@ public class EditorScreen extends Screen {
 		if (!locked && races.size() > 1) {
 			addRenderableWidget(CycleButton.builder(EditorScreen::raceName, race)
 					.withValues(races)
-					.create(x2, y, col, 20, Component.translatable("hearthborn.editor.race"), (b, v) -> {
+					.create(x2, y, col, bh, Component.translatable("hearthborn.editor.race"), (b, v) -> {
 						race = v;
 						resetGenes();
 						updateDraft();
 						rebuildWidgets();
 					}));
-			y += ROW;
+			y += row;
 		}
 		y = gene(x2, y, col, BaseGenes.HAIR_DARK, "hair_dark", EditorScreen::percent);
 		y = gene(x2, y, col, BaseGenes.HAIR_RED, "hair_red", EditorScreen::percent);
 		y = gene(x2, y, col, BaseGenes.EYE_HUE, "eye_hue", EditorScreen::percent);
 		y = gene(x2, y, col, BaseGenes.EYE_SHADE, "eye_shade", EditorScreen::percent);
 		y = layer(x2, y, col, LayerLibrary.HAIR, "hair", hair, v -> hair = v, true);
+		y = color(x2, y, col, "hair_dye", "natural", hairDye, v -> hairDye = v);
 		y = layer(x2, y, col, LayerLibrary.FACIAL_HAIR, "facial_hair", facialHair, v -> facialHair = v, true);
-		layer(x2, y, col, LayerLibrary.OUTFIT, "outfit", outfit, v -> outfit = v, false);
+		y = layer(x2, y, col, LayerLibrary.OUTFIT, "outfit", outfit, v -> outfit = v, false);
+		color(x2, y, col, "outfit_color", "original", outfitColor, v -> outfitColor = v);
 
 		addRenderableWidget(Button.builder(Component.translatable("hearthborn.editor.options"),
 				b -> minecraft.gui.setScreen(new OptionsScreen(this))).bounds(width - 66, 6, 60, 20).build());
 
 		int bottom = height - 28;
+		// Sous l'aperçu : tourner à gauche, de face, tourner à droite.
+		int third = (pw + 4 - 4) / 3;
+		addRenderableWidget(Button.builder(Component.literal("◀"), b -> yaw -= 45)
+				.tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("hearthborn.editor.turn_left")))
+				.bounds(left, bottom, third, 20).build());
+		addRenderableWidget(Button.builder(Component.translatable("hearthborn.editor.front"), b -> yaw = 0)
+				.bounds(left + third + 2, bottom, third, 20).build());
+		addRenderableWidget(Button.builder(Component.literal("▶"), b -> yaw += 45)
+				.tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("hearthborn.editor.turn_right")))
+				.bounds(left + 2 * (third + 2), bottom, pw + 4 - 2 * (third + 2), 20).build());
 		addRenderableWidget(CycleButton.onOffBuilder(mojangSkin)
 				.create(x1, bottom, col, 20, Component.translatable("hearthborn.editor.mojang_skin"), (b, v) -> {
 					mojangSkin = v;
@@ -211,8 +254,46 @@ public class EditorScreen extends Screen {
 	}
 
 	private int slider(int x, int y, int w, String key, double value, DoubleConsumer set, DoubleFunction<Component> format) {
-		addRenderableWidget(new Slider(x, y, w, Component.translatable("hearthborn.editor." + key), value, set, format));
-		return y + ROW;
+		addRenderableWidget(new Slider(x, y, w, buttonHeight(), Component.translatable("hearthborn.editor." + key), value, set,
+				format));
+		return y + row;
+	}
+
+	/** Les couleurs proposées : celle d'origine, puis les seize teintures du jeu. */
+	private static List<Integer> colors() {
+		List<Integer> colors = new ArrayList<>();
+		colors.add(Appearance.NATURAL);
+		for (net.minecraft.world.item.DyeColor dye : net.minecraft.world.item.DyeColor.values()) {
+			colors.add(dye.getTextureDiffuseColor() & 0xFFFFFF);
+		}
+		return colors;
+	}
+
+	private static Component colorName(int rgb, String natural) {
+		if (rgb == Appearance.NATURAL) {
+			return Component.translatable("hearthborn.editor.color." + natural);
+		}
+		for (net.minecraft.world.item.DyeColor dye : net.minecraft.world.item.DyeColor.values()) {
+			if ((dye.getTextureDiffuseColor() & 0xFFFFFF) == rgb) {
+				return Component.translatable("color.minecraft." + dye.getName()).withColor(rgb);
+			}
+		}
+		return Component.literal(String.format("#%06X", rgb)).withColor(rgb);
+	}
+
+	/** Une teinture : celle d'origine ({@code natural}), ou l'une des seize couleurs du jeu. */
+	private int color(int x, int y, int w, String key, String natural, int current, java.util.function.IntConsumer set) {
+		List<Integer> options = colors();
+		if (!options.contains(current)) {
+			options.add(current);
+		}
+		addRenderableWidget(CycleButton.builder((Integer c) -> colorName(c, natural), current)
+				.withValues(options)
+				.create(x, y, w, buttonHeight(), Component.translatable("hearthborn.editor." + key), (b, v) -> {
+					set.accept(v);
+					updateDraft();
+				}));
+		return y + row;
 	}
 
 	private int layer(int x, int y, int w, String kind, String key, String current, java.util.function.Consumer<String> set,
@@ -230,11 +311,11 @@ public class EditorScreen extends Screen {
 		}
 		addRenderableWidget(CycleButton.builder(EditorScreen::layerName, current)
 				.withValues(options)
-				.create(x, y, w, 20, Component.translatable("hearthborn.editor." + key), (b, v) -> {
+				.create(x, y, w, buttonHeight(), Component.translatable("hearthborn.editor." + key), (b, v) -> {
 					set.accept(v);
 					updateDraft();
 				}));
-		return y + ROW;
+		return y + row;
 	}
 
 	/** Le nom d'une couche : traduit si une traduction existe ({@code layer.<namespace>.<nom>}), sinon son nom. */
@@ -256,13 +337,59 @@ public class EditorScreen extends Screen {
 		super.extractRenderState(graphics, mouseX, mouseY, a);
 		graphics.centeredText(font, title, width / 2, 12, 0xFFFFE0A0);
 		int pw = previewWidth();
-		graphics.fill(6, TOP - 4, pw + 4, height - 34, 0x80000000);
+		graphics.fill(left, TOP - 4, left + pw + 4, height - 34, 0x80000000);
 		if (minecraft.player != null) {
 			double scale = Phenotype.of(genome()).scale();
 			int size = (int) (Math.min(pw * 0.5, (height - 34 - TOP) * 0.32) * scale / Phenotype.MAX_SCALE);
-			InventoryScreen.extractEntityInInventoryFollowsMouse(graphics, 8, TOP, pw + 2, height - 36, size, 0.0625f,
-					mouseX, mouseY, minecraft.player);
+			entity(graphics, left + 2, TOP, left + pw + 2, height - 36, size, minecraft.player);
 		}
+	}
+
+	/** Le joueur, immobile, tourné de {@link #yaw} (il ne suit pas la souris). */
+	private void entity(GuiGraphicsExtractor graphics, int x0, int y0, int x1, int y1, int size,
+			net.minecraft.world.entity.LivingEntity entity) {
+		var renderer = minecraft.getEntityRenderDispatcher().getRenderer(entity);
+		net.minecraft.client.renderer.entity.state.EntityRenderState state = renderer.createRenderState(entity, 1.0F);
+		state.shadowPieces.clear();
+		state.outlineColor = 0;
+		if (state instanceof net.minecraft.client.renderer.entity.state.LivingEntityRenderState living) {
+			living.bodyRot = 180.0F + yaw;
+			living.yRot = 0;
+			living.xRot = 0;
+			living.boundingBoxWidth = living.boundingBoxWidth / living.scale;
+			living.boundingBoxHeight = living.boundingBoxHeight / living.scale;
+			living.scale = 1.0F;
+		}
+		var rotation = new org.joml.Quaternionf().rotateZ((float) Math.PI);
+		var translation = new org.joml.Vector3f(0.0F, state.boundingBoxHeight / 2.0F + 0.0625F, 0.0F);
+		graphics.entity(state, size, translation, rotation, new org.joml.Quaternionf(), x0, y0, x1, y1);
+	}
+
+	@Override
+	public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
+		if (super.mouseClicked(event, doubleClick)) {
+			return true;
+		}
+		if (event.button() == 0 && inPreview(event.x(), event.y())) {
+			turning = true;
+			return true;
+		}
+		return false;
+	}
+
+	@Override
+	public boolean mouseDragged(net.minecraft.client.input.MouseButtonEvent event, double dx, double dy) {
+		if (turning) {
+			yaw += (float) dx * 2.5F;
+			return true;
+		}
+		return super.mouseDragged(event, dx, dy);
+	}
+
+	@Override
+	public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent event) {
+		turning = false;
+		return super.mouseReleased(event);
 	}
 
 	@Override
@@ -281,8 +408,8 @@ public class EditorScreen extends Screen {
 		private final DoubleConsumer set;
 		private final DoubleFunction<Component> format;
 
-		Slider(int x, int y, int w, Component label, double value, DoubleConsumer set, DoubleFunction<Component> format) {
-			super(x, y, w, 20, Component.empty(), value);
+		Slider(int x, int y, int w, int h, Component label, double value, DoubleConsumer set, DoubleFunction<Component> format) {
+			super(x, y, w, h, Component.empty(), value);
 			this.label = label;
 			this.set = set;
 			this.format = format;
