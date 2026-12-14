@@ -40,9 +40,14 @@ public final class HumanRenderData {
 			return;
 		}
 		var phenotype = look.phenotype();
+		var appearance = look.appearance();
+		// La teinture remplace la couleur des cheveux ; avec son skin Mojang, le joueur n'a pas de coupe en 3D.
+		int hair = appearance.hairDye() == com.ajustor.hearthborn.api.Appearance.NATURAL ? phenotype.hair() : appearance.hairDye();
+		var cut = appearance.mojangSkin() || !com.ajustor.hearthborn.client.config.ClientConfig.get().hair3d ? null
+				: com.ajustor.hearthborn.appearance.HairCut.of(appearance.hair()).orElse(null);
 		state.setData(BodyPartsLayer.KEY, new BodyPartsLayer.Worn(
 				look.race().map(com.ajustor.hearthborn.api.race.Race::bodyParts).orElse(List.of()),
-				phenotype.skin(), phenotype.hair()));
+				phenotype.skin(), hair, cut, appearance.accessory()));
 		var status = entity.getAttached(HbAttachments.PREGNANCY_DAY);
 		int day = status == null ? 0 : status.day();
 		float belly = status == null ? 0 : belly(day, status.total());

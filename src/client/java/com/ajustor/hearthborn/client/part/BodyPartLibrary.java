@@ -84,6 +84,7 @@ public final class BodyPartLibrary extends SimpleReloadListener<Map<String, Json
 		parts = Map.copyOf(baked);
 		// Les packs ont changé : les couches de skin aussi, peut-être.
 		HumanSkins.clear();
+		HairModels.clear();
 	}
 
 	static LayerDefinition create(JsonObject json) {

@@ -5,7 +5,8 @@ Des humains personnalisables, des couples et des familles dans Minecraft **26.3*
 
 - **Un corps à soi** : sexe, carrure (épaules, hanches, poitrine pour tous les corps), taille, peau, cheveux, yeux,
   visage, coupe (et sa teinture), pilosité, tenue (et sa couleur), accessoire et marques du visage, dans un éditeur
-  qui s'ouvre à la première connexion ; on y tourne son personnage pour le voir sous tous les angles. Le style reste celui de
+  qui s'ouvre à la première connexion ; on y tourne son personnage pour le voir sous tous les angles. Les coupes sont
+  en 3D (une option les remet à plat). Le style reste celui de
   Minecraft (skins 64×64), et chacun voit l'apparence des autres en multijoueur.
 - **Un génome visible** : la taille, la peau, les cheveux, les yeux et le visage viennent de gènes. Un enfant hérite de
   ses deux parents : mélange et légère mutation pour les traits continus, Mendel pour les traits rares (gaucher, yeux
@@ -36,6 +37,7 @@ Le mod est en français et en anglais. Il doit être installé sur le serveur **
 | Objet | Recette | Usage |
 | --- | --- | --- |
 | Miroir | lingot de fer, vitre, bâton (en colonne) | Rouvre l'éditeur de personnage (aussi : touche `H`) |
+| Ciseaux de barbier | cisailles, pépite d'or (sans forme) | Chez le barbier : sa coupe, réglage par réglage (longueur, frange, volume, arrière, crête), sa teinture et sa pilosité |
 | Bouquet | 3 petites fleurs + ficelle | Proposer de se fréquenter (il est donné) |
 | Bague de fiançailles | diamant sur un anneau de pépites d'or | Proposer de se fiancer |
 | Alliance | anneau de pépites d'or | Proposer de se marier |

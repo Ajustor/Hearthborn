@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 0.5.0 — 2026-12-14
+
+### Nouveautés
+
+- Les coupes sont en 3D : mèches, frange, queue de cheval, chignon et tresses dépassent de la tête ; elles prennent la
+  couleur des cheveux et leur teinture, et s'effacent sous un casque. Une option du client les remet à plat
+- Ciseaux de barbier (cisailles et pépite d'or) : un écran pour les cheveux seulement, où l'on fait sa coupe réglage
+  par réglage (longueur, frange, volume, arrière, crête), sa teinture et sa pilosité
+
 ## 0.4.0 — 2026-12-14
 
 API `hearthborn-api` 0.4.0 : `Appearance` gagne `accessory`, `marks`, `hairDye` et `outfitColor` (l'ancien

@@ -5,7 +5,8 @@ Customisable humans, couples and families in Minecraft **26.3** (Fabric, Java 25
 
 - **A body of your own**: sex, build (shoulders, hips, and a chest slider for every body), height, skin, hair, eyes,
   face, haircut (and its dye), facial hair, outfit (and its colour), accessory and face marks, in an editor that opens on
-  your first join, where you can turn your character to see it from every side. The style stays Minecraft's own
+  your first join, where you can turn your character to see it from every side. Haircuts are 3D (an option flattens
+  them). The style stays Minecraft's own
   (64×64 skins), and everyone sees everyone else's look in multiplayer.
 - **A visible genome**: height, skin, hair, eyes and face come from genes. A child inherits from both parents: a blend
   plus a small mutation for continuous traits, Mendel for rare ones (left-handedness, two-coloured eyes, infertility).
@@ -34,6 +35,7 @@ The mod is in English and French. It must be installed on the server **and** on 
 | Item | Recipe | Use |
 | --- | --- | --- |
 | Mirror | iron ingot, glass pane, stick (in a column) | Reopens the character editor (also: `H` key) |
+| Barber's Scissors | shears, gold nugget (shapeless) | At the barber's: your haircut, setting by setting (length, fringe, volume, back, crest), its dye and your facial hair |
 | Bouquet | 3 small flowers + string | Ask to court (it is given away) |
 | Engagement ring | diamond on a ring of gold nuggets | Ask to get engaged |
 | Wedding ring | ring of gold nuggets | Ask to marry |

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.0 — 2026-12-14
+
+### New features
+
+- Haircuts are 3D: locks, fringe, ponytail, bun and braids stand out from the head; they take the hair colour and its
+  dye, and hide under a helmet. A client option flattens them
+- Barber's scissors (shears and a gold nugget): a screen for hair only, where you make your haircut setting by setting
+  (length, fringe, volume, back, crest), its dye and your facial hair
+
 ## 0.4.0 — 2026-12-14
 
 API `hearthborn-api` 0.4.0: `Appearance` gains `accessory`, `marks`, `hairDye` and `outfitColor` (the old constructor

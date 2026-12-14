@@ -1,5 +1,6 @@
 package com.ajustor.hearthborn.client.screen;
 
+import com.ajustor.hearthborn.appearance.HairCut;
 import com.ajustor.hearthborn.api.Appearance;
 import com.ajustor.hearthborn.appearance.CharacterEdit;
 import com.ajustor.hearthborn.appearance.Phenotype;
@@ -62,9 +63,16 @@ public class EditorScreen extends Screen {
 	private int hairDye;
 	private int outfitColor;
 	private boolean mojangSkin;
+	/** Chez le barbier (les ciseaux) : la coupe, ses réglages, la teinture et la pilosité seulement. */
+	private final boolean barber;
 
 	public EditorScreen() {
-		super(Component.translatable("screen.hearthborn.editor"));
+		this(false);
+	}
+
+	public EditorScreen(boolean barber) {
+		super(Component.translatable(barber ? "screen.hearthborn.barber" : "screen.hearthborn.editor"));
+		this.barber = barber;
 		var player = net.minecraft.client.Minecraft.getInstance().player;
 		Genome genome = player == null ? null : player.getAttached(HbAttachments.GENOME);
 		this.original = genome == null ? Genome.EMPTY : genome;
@@ -131,6 +139,9 @@ public class EditorScreen extends Screen {
 	}
 
 	private int columnWidth() {
+		if (barber) {
+			return Math.max(120, Math.min(200, width - previewWidth() - 30));
+		}
 		return Math.max(100, Math.min(160, (width - previewWidth() - 30) / 2));
 	}
 
@@ -145,6 +156,10 @@ public class EditorScreen extends Screen {
 
 	@Override
 	protected void init() {
+		if (barber) {
+			initBarber();
+			return;
+		}
 		int col = columnWidth();
 		int pw = previewWidth();
 		left = Math.max(6, (width - (pw + 10 + col + 6 + col)) / 2);
@@ -207,7 +222,70 @@ public class EditorScreen extends Screen {
 				b -> minecraft.gui.setScreen(new OptionsScreen(this))).bounds(width - 66, 6, 60, 20).build());
 
 		int bottom = height - 28;
-		// Sous l'aperçu : tourner à gauche, de face, tourner à droite.
+		turnButtons(bottom);
+		addRenderableWidget(CycleButton.onOffBuilder(mojangSkin)
+				.create(x1, bottom, col, 20, Component.translatable("hearthborn.editor.mojang_skin"), (b, v) -> {
+					mojangSkin = v;
+					updateDraft();
+				}));
+		saveButtons(x2, bottom, col);
+	}
+
+	/**
+	 * Chez le barbier : l'aperçu, et une colonne — la coupe (les préréglages, ou celle qu'on fait), ses cinq réglages, la
+	 * teinture, la pilosité. Changer un réglage fait de la coupe une coupe à soi ({@link HairCut#id()}).
+	 */
+	private void initBarber() {
+		int col = columnWidth();
+		int pw = previewWidth();
+		left = Math.max(6, (width - (pw + 10 + col)) / 2);
+		int x = left + pw + 10;
+		row = Math.clamp((height - TOP - 34) / 9, 16, 22);
+		int bh = buttonHeight();
+		int y = TOP;
+		y = layer(x, y, col, LayerLibrary.HAIR, "hair", hair, v -> {
+			hair = v;
+			rebuildWidgets();
+		}, true);
+		HairCut cut = HairCut.of(hair).orElse(HairCut.DEFAULT);
+		y = setting(x, y, col, bh, "length", cut.length(), 5, v -> new HairCut(v, cut.fringe(), cut.volume(), cut.back(), cut.crest()));
+		y = setting(x, y, col, bh, "fringe", cut.fringe(), 3, v -> new HairCut(cut.length(), v, cut.volume(), cut.back(), cut.crest()));
+		y = setting(x, y, col, bh, "volume", cut.volume(), 3, v -> new HairCut(cut.length(), cut.fringe(), v, cut.back(), cut.crest()));
+		y = setting(x, y, col, bh, "back", cut.back(), 4, v -> new HairCut(cut.length(), cut.fringe(), cut.volume(), v, cut.crest()));
+		addRenderableWidget(CycleButton.onOffBuilder(cut.crest())
+				.create(x, y, col, bh, Component.translatable("hearthborn.barber.crest"), (b, v) -> {
+					hair = new HairCut(cut.length(), cut.fringe(), cut.volume(), cut.back(), v).id();
+					updateDraft();
+					rebuildWidgets();
+				}));
+		y += row;
+		y = color(x, y, col, "hair_dye", "natural", hairDye, v -> hairDye = v);
+		layer(x, y, col, LayerLibrary.FACIAL_HAIR, "facial_hair", facialHair, v -> facialHair = v, true);
+		int bottom = height - 28;
+		turnButtons(bottom);
+		saveButtons(x, bottom, col);
+	}
+
+	/** Un réglage de coupe : ses {@code count} valeurs ({@code hearthborn.barber.<key>.<n>}) ; en changer fait la coupe. */
+	private int setting(int x, int y, int w, int h, String key, int current, int count,
+			java.util.function.IntFunction<HairCut> with) {
+		List<Integer> values = new ArrayList<>();
+		for (int i = 0; i < count; i++) {
+			values.add(i);
+		}
+		addRenderableWidget(CycleButton.builder((Integer v) -> Component.translatable("hearthborn.barber." + key + "." + v), current)
+				.withValues(values)
+				.create(x, y, w, h, Component.translatable("hearthborn.barber." + key), (b, v) -> {
+					hair = with.apply(v).id();
+					updateDraft();
+					rebuildWidgets();
+				}));
+		return y + row;
+	}
+
+	/** Sous l'aperçu : tourner à gauche, de face, tourner à droite. */
+	private void turnButtons(int bottom) {
+		int pw = previewWidth();
 		int third = (pw + 4 - 4) / 3;
 		addRenderableWidget(Button.builder(Component.literal("◀"), b -> yaw -= 45)
 				.tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("hearthborn.editor.turn_left")))
@@ -217,18 +295,16 @@ public class EditorScreen extends Screen {
 		addRenderableWidget(Button.builder(Component.literal("▶"), b -> yaw += 45)
 				.tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("hearthborn.editor.turn_right")))
 				.bounds(left + 2 * (third + 2), bottom, pw + 4 - 2 * (third + 2), 20).build());
-		addRenderableWidget(CycleButton.onOffBuilder(mojangSkin)
-				.create(x1, bottom, col, 20, Component.translatable("hearthborn.editor.mojang_skin"), (b, v) -> {
-					mojangSkin = v;
-					updateDraft();
-				}));
+	}
+
+	private void saveButtons(int x, int bottom, int col) {
 		int half = (col - 4) / 2;
 		addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, b -> onClose())
-				.bounds(x2, bottom, half, 20).build());
+				.bounds(x, bottom, half, 20).build());
 		addRenderableWidget(Button.builder(Component.translatable("hearthborn.editor.save"), b -> {
 			ClientPlayNetworking.send(new HbNetwork.SaveCharacter(appearance(), Map.copyOf(genes), race));
 			onClose();
-		}).bounds(x2 + half + 4, bottom, col - half - 4, 20).build());
+		}).bounds(x + half + 4, bottom, col - half - 4, 20).build());
 	}
 
 	/**
@@ -322,6 +398,9 @@ public class EditorScreen extends Screen {
 	private static Component layerName(String id) {
 		if (id.isEmpty()) {
 			return Component.translatable("hearthborn.layer.none");
+		}
+		if (HairCut.custom(id)) {
+			return Component.translatable("hearthborn.barber.custom");
 		}
 		String key = "layer." + id.replace(':', '.');
 		String fallback = id.substring(id.indexOf(':') + 1).replace('_', ' ');

@@ -24,6 +24,9 @@ public final class ClientConfig {
 	/** Le plastron d'une future mère s'efface à partir du jour 5 (sinon il reste, par-dessus le ventre). */
 	public boolean hidePregnantChestplate = true;
 
+	/** Les coupes de cheveux en 3D (sinon, la seule couche plate, comme un skin). */
+	public boolean hair3d = true;
+
 	public static ClientConfig get() {
 		return instance;
 	}

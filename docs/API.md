@@ -29,9 +29,9 @@ repositories {
 }
 
 dependencies {
-	compileOnly("com.ajustor.hearthborn:hearthborn-api:0.4.0+26.3")
+	compileOnly("com.ajustor.hearthborn:hearthborn-api:0.5.0+26.3")
 	// Pour lancer le jeu en développement avec Hearthborn :
-	// runtimeOnly("maven.modrinth:hearthborn:0.4.0+26.3")
+	// runtimeOnly("maven.modrinth:hearthborn:0.5.0+26.3")
 }
 ```
 
@@ -160,6 +160,11 @@ Une couche est un PNG 64×64 au format d'un skin, dans `assets/<namespace>/textu
 Les sortes de Hearthborn sont `hair`, `facial_hair`, `outfit`, `accessory` et `marks` (proposées dans l'éditeur) ; une race peut ajouter des
 couches de n'importe quelle sorte (`markings` par exemple) avec `Race.Layer(kind, id, tint)`. Un mod ou un pack de
 ressources qui ajoute des coupes ou des tenues n'a besoin d'aucun code.
+
+Les coupes de Hearthborn sont aussi en 3D, posées sur leur couche plate ; celles d'un autre mod restent plates. Une
+coupe faite chez le barbier se range dans `Appearance.hair()` comme une couche, `hearthborn:cut/` suivi de cinq
+chiffres : longueur (0–4), frange (0–2), volume (0–2), arrière (0 lâché, 1 queue de cheval, 2 chignon, 3 tresses),
+crête (0–1). Hearthborn la dessine sur la couche plate de sa coupe la plus proche.
 
 ## Contraintes de l'éditeur
 

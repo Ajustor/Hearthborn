@@ -1,0 +1,12 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"category": "equipment",
+	"ingredients": [
+		"minecraft:shears",
+		"minecraft:gold_nugget"
+	],
+	"result": {
+		"id": "hearthborn:barber_scissors",
+		"count": 1
+	}
+}

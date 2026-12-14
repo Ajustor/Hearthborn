@@ -71,7 +71,7 @@ public final class HumanSkins {
 		List<com.ajustor.hearthborn.api.race.Race.Layer> raceLayers =
 				look.race().map(com.ajustor.hearthborn.api.race.Race::layers).orElse(List.of());
 		Identifier texture = TEXTURES.computeIfAbsent(
-				new Key(phenotype, a.sex(), a.hair(), a.facialHair(), a.outfit(), a.outfitColor(), a.accessory(), a.marks(),
+				new Key(phenotype, a.sex(), com.ajustor.hearthborn.appearance.HairCut.flatLayer(a.hair()), a.facialHair(), a.outfit(), a.outfitColor(), a.accessory(), a.marks(),
 						raceLayers), HumanSkins::compose);
 		ClientAsset.ResourceTexture asset = new ClientAsset.ResourceTexture(texture, texture);
 		return new PlayerSkin(asset, original.cape(), original.elytra(),

@@ -26,6 +26,8 @@ public final class HearthbornClient implements ClientModInitializer {
 	private static KeyMapping genomeDebug;
 	/** Le serveur a demandé l'éditeur : on l'ouvre dès que plus aucun écran n'est affiché. */
 	private static boolean pendingEditor;
+	/** ...et seulement ses cheveux (les ciseaux du barbier). */
+	private static boolean pendingBarber;
 
 	@Override
 	public void onInitializeClient() {
@@ -87,7 +89,10 @@ public final class HearthbornClient implements ClientModInitializer {
 			com.ajustor.hearthborn.race.RaceStore.CLIENT.replace(payload.races());
 			HumanSkins.clear();
 		});
-		ClientPlayNetworking.registerGlobalReceiver(HbNetwork.OpenEditor.TYPE, (payload, context) -> pendingEditor = true);
+		ClientPlayNetworking.registerGlobalReceiver(HbNetwork.OpenEditor.TYPE, (payload, context) -> {
+			pendingEditor = true;
+			pendingBarber = payload.barber();
+		});
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			pendingEditor = false;
 			// L'événement arrive sur le thread réseau : les textures se libèrent sur celui du rendu.
@@ -111,7 +116,7 @@ public final class HearthbornClient implements ClientModInitializer {
 		if (pendingEditor && mc.player != null && mc.gui.screen() == null
 				&& !com.ajustor.hearthborn.client.api.HearthbornClientApi.editorHeld()) {
 			pendingEditor = false;
-			mc.gui.setScreen(new EditorScreen());
+			mc.gui.setScreen(new EditorScreen(pendingBarber));
 		}
 	}
 }

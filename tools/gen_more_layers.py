@@ -319,8 +319,28 @@ def blush():
     save(img, "marks", "blush")
 
 
+
+
+def hair_strands():
+    """La texture des coupes en 3D : des mèches grises verticales (teintes par la couleur des cheveux)."""
+    import os
+    from PIL import Image
+    from gen_layers import ROOT
+    rnd = random.Random(30)
+    img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+    column = [210 + ((x * 7) % 3) * 12 + rnd.randint(-8, 8) for x in range(64)]
+    for y in range(64):
+        for x in range(64):
+            v = column[x] - (12 if (x + y // 5) % 4 == 0 else 0) + rnd.randint(-4, 4)
+            img.putpixel((x, y), (*grey(v), 255))
+    path = os.path.join(ROOT, "..", "entity")
+    os.makedirs(path, exist_ok=True)
+    img.save(os.path.join(path, "hair_strands.png"))
+
+
 if __name__ == "__main__":
     for make in (hair_braids, hair_bun, hair_bob, hair_curly, hair_mohawk, goatee, stubble, sideburns,
                  robe, apron, cloak, glasses, earrings, headband, flower, scarf, freckles, mole, scar, blush):
         make()
+    hair_strands()
     print("ok")

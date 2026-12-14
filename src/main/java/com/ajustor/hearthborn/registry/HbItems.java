@@ -14,6 +14,8 @@ import java.util.function.Function;
 
 public final class HbItems {
 	public static final Item MIRROR = register("mirror", MirrorItem::new, new Item.Properties().stacksTo(1));
+	public static final Item BARBER_SCISSORS = register("barber_scissors",
+			com.ajustor.hearthborn.item.BarberScissorsItem::new, new Item.Properties().stacksTo(1));
 	public static final Item BOUQUET = register("bouquet",
 			p -> new com.ajustor.hearthborn.item.ProposalItem(p, com.ajustor.hearthborn.api.family.Request.COURT, true),
 			new Item.Properties().stacksTo(16));
@@ -43,6 +45,7 @@ public final class HbItems {
 	public static void register() {
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(output -> {
 			output.accept(MIRROR);
+			output.accept(BARBER_SCISSORS);
 			output.accept(BOUQUET);
 			output.accept(ENGAGEMENT_RING);
 			output.accept(WEDDING_RING);

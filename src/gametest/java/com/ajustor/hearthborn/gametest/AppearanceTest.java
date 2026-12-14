@@ -33,6 +33,11 @@ public class AppearanceTest implements FabricClientGameTest {
 	private static final Appearance PLAYER_LOOK =
 			new Appearance(Sex.FEMALE, 0.4, 0.7, 0.6, "hearthborn:long", "", "hearthborn:dress", false, false,
 					"hearthborn:glasses", "hearthborn:freckles", 0x3C44AA, 0x169C9C);
+	/** Les coupes en 3D : les huit de Hearthborn, puis deux du barbier. */
+	private static final java.util.List<String> HAIRCUTS = java.util.List.of("hearthborn:short", "hearthborn:long",
+			"hearthborn:ponytail", "hearthborn:braids", "hearthborn:bun", "hearthborn:bob", "hearthborn:curly",
+			"hearthborn:mohawk", new com.ajustor.hearthborn.appearance.HairCut(3, 1, 2, 0, false).id(),
+			new com.ajustor.hearthborn.appearance.HairCut(2, 2, 0, 3, false).id());
 	/** Une galerie : chaque nouvelle coupe, pilosité, tenue, accessoire, marque et teinture, sur un mannequin. */
 	private static final java.util.List<Appearance> GALLERY = java.util.List.of(
 			new Appearance(Sex.FEMALE, 0.5, 0.6, 0.5, "hearthborn:braids", "", "hearthborn:apron", false, true,
@@ -41,11 +46,11 @@ public class AppearanceTest implements FabricClientGameTest {
 					"", "hearthborn:scar", 0x80C71F, Appearance.NATURAL),
 			new Appearance(Sex.FEMALE, 0.4, 0.6, 0.6, "hearthborn:bun", "", "hearthborn:robe", false, true,
 					"hearthborn:flower", "hearthborn:mole", Appearance.NATURAL, 0xB02E26),
-			new Appearance(Sex.MALE, 0.6, 0.5, 0.1, "hearthborn:curly", "hearthborn:stubble", "hearthborn:tunic", false, true,
+			new Appearance(Sex.MALE, 0.6, 0.5, 0.1, "hearthborn:ponytail", "hearthborn:stubble", "hearthborn:tunic", false, true,
 					"hearthborn:scarf", "", Appearance.NATURAL, 0xF9801D),
-			new Appearance(Sex.FEMALE, 0.5, 0.5, 0.4, "hearthborn:bob", "", "hearthborn:noble", false, true,
+			new Appearance(Sex.FEMALE, 0.5, 0.5, 0.4, "hearthborn:curly", "", "hearthborn:noble", false, true,
 					"hearthborn:headband", "hearthborn:freckles", 0xF38BAA, Appearance.NATURAL),
-			new Appearance(Sex.MALE, 0.8, 0.4, 0.0, "hearthborn:short", "hearthborn:sideburns", "hearthborn:worker", false, true,
+			new Appearance(Sex.MALE, 0.8, 0.4, 0.0, "hearthborn:long", "hearthborn:sideburns", "hearthborn:worker", false, true,
 					"hearthborn:glasses", "", 0xF9FFFE, 0x8932B8));
 	private static final Appearance MANNEQUIN_LOOK =
 			new Appearance(Sex.MALE, 0.8, 0.4, 0.0, "hearthborn:short", "hearthborn:beard", "hearthborn:worker", false, true);
@@ -153,6 +158,43 @@ public class AppearanceTest implements FabricClientGameTest {
 			context.runOnClient(mc -> { if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle(); });
 			context.waitTicks(15);
 			context.takeScreenshot("gallery");
+			// Les coupes en 3D, de près : les huit de Hearthborn et deux du barbier, cinq par cinq, de face, de profil et
+			// de dos. Un bandeau et une fleur passent par-dessus les cheveux ; un casque les cache (la tresse, au dos, reste).
+			for (int group = 0; group < 2; group++) {
+				int g = group;
+				server.runOnServer(s -> s.overworld().getEntitiesOfClass(Mannequin.class, new AABB(-10, -64, -5, 10, -50, 10))
+						.forEach(net.minecraft.world.entity.Entity::discard));
+				context.waitTicks(2);
+				for (int i = 0; i < 5; i++) {
+					server.runCommand("summon minecraft:mannequin " + (-3 + i * 1.5) + " -60 4 {Rotation:[180f,0f]}");
+				}
+				context.waitTicks(5);
+				server.runOnServer(s -> {
+					var all = s.overworld().getEntitiesOfClass(Mannequin.class, new AABB(-10, -64, -5, 10, -50, 10));
+					all.sort(java.util.Comparator.comparingDouble((Mannequin m) -> -m.getX()));
+					for (int i = 0; i < all.size(); i++) {
+						String hair = HAIRCUTS.get(g * 5 + i);
+						String accessory = i == 1 ? "hearthborn:headband" : i == 3 ? "hearthborn:flower" : "";
+						all.get(i).setAttached(HbAttachments.GENOME, HbGenes.REGISTRY.randomGenome(new SplittableRandom(200 + i)));
+						all.get(i).setAttached(HbAttachments.APPEARANCE, new Appearance(i % 2 == 0 ? Sex.FEMALE : Sex.MALE, 0.5,
+								0.5, 0.3, hair, "", "hearthborn:tunic", false, true, accessory, "", Appearance.NATURAL,
+								Appearance.NATURAL));
+					}
+					if (g == 1) {
+						all.get(4).setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD,
+								new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_HELMET));
+					}
+				});
+				server.runCommand("tp @a 0 -60 0.9 0 8");
+				context.waitTicks(10);
+				context.takeScreenshot("haircuts_" + g + "_front");
+				server.runCommand("tp @a 4.2 -60 1.2 55 8");
+				context.waitTicks(10);
+				context.takeScreenshot("haircuts_" + g + "_side");
+				server.runCommand("tp @a 0 -60 7.1 180 8");
+				context.waitTicks(10);
+				context.takeScreenshot("haircuts_" + g + "_back");
+			}
 			context.runOnClient(mc -> { if (mc.gui.hud.isHidden()) mc.gui.hud.toggle(); });
 		}
 		try (TestSingleplayerContext world = save.open()) {
@@ -161,6 +203,45 @@ public class AppearanceTest implements FabricClientGameTest {
 					"L'éditeur s'ouvre encore alors que le personnage est fait");
 			Appearance reloaded = world.getServer().computeOnServer(s -> player(s).getAttached(HbAttachments.APPEARANCE));
 			check(saved.equals(reloaded), "Apparence perdue à la réouverture : " + reloaded);
+
+			// Les ciseaux du barbier : un écran pour les cheveux seulement ; on fait sa coupe, réglage par réglage.
+			world.getServer().runOnServer(s -> {
+				ServerPlayer p = player(s);
+				p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+						new net.minecraft.world.item.ItemStack(com.ajustor.hearthborn.registry.HbItems.BARBER_SCISSORS));
+				p.getMainHandItem().use(p.level(), p, net.minecraft.world.InteractionHand.MAIN_HAND);
+			});
+			context.waitForScreen(EditorScreen.class);
+			context.waitTicks(5);
+			context.takeScreenshot("barber");
+			// Une frange droite (deux crans), une queue de cheval (un cran), puis de dos.
+			press(context, "Fringe", 2);
+			press(context, "Back", 1);
+			press(context, "▶", 4);
+			context.waitTicks(5);
+			context.takeScreenshot("barber_custom");
+			press(context, "Save", 1);
+			context.waitTicks(10);
+			Appearance cut = world.getServer().computeOnServer(s -> player(s).getAttached(HbAttachments.APPEARANCE));
+			String expected = new com.ajustor.hearthborn.appearance.HairCut(4, 2, 1, 1, false).id();
+			check(cut.hair().equals(expected), "Coupe du barbier non enregistrée : " + cut.hair());
+			check(cut.outfit().equals(saved.outfit()) && cut.accessory().equals(saved.accessory()),
+					"Le barbier a touché à autre chose que les cheveux : " + cut);
+			Genome after = world.getServer().computeOnServer(s -> player(s).getAttached(HbAttachments.GENOME));
+			check(Math.abs(after.continuous(BaseGenes.MELANIN, -1) - 0.15) < 1e-9, "Le barbier a changé les gènes : " + after);
+		}
+	}
+
+	/** Presse {@code times} fois le bouton de l'écran dont le texte commence par {@code label}. */
+	private static void press(ClientGameTestContext context, String label, int times) {
+		// L'écran se refait à chaque réglage : on cherche le bouton à chaque fois.
+		for (int i = 0; i < times; i++) {
+			context.runOnClient(mc -> mc.gui.screen().children().stream()
+					.filter(c -> c instanceof net.minecraft.client.gui.components.AbstractButton b
+							&& b.getMessage().getString().startsWith(label))
+					.map(c -> (net.minecraft.client.gui.components.AbstractButton) c).findFirst()
+					.orElseThrow(() -> new AssertionError("Pas de bouton " + label))
+					.onPress(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN, 0, 0)));
 		}
 	}
 }

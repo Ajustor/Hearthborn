@@ -57,10 +57,14 @@ public final class HbNetwork {
 		}
 	}
 
-	/** Le serveur demande au client d'ouvrir l'éditeur (première venue, miroir). */
-	public record OpenEditor() implements CustomPacketPayload {
+	/**
+	 * Le serveur demande au client d'ouvrir l'éditeur (première venue, miroir), ou seulement ses cheveux (les ciseaux du
+	 * barbier).
+	 */
+	public record OpenEditor(boolean barber) implements CustomPacketPayload {
 		public static final Type<OpenEditor> TYPE = new Type<>(Hearthborn.id("open_editor"));
-		public static final StreamCodec<FriendlyByteBuf, OpenEditor> CODEC = StreamCodec.unit(new OpenEditor());
+		public static final StreamCodec<FriendlyByteBuf, OpenEditor> CODEC = StreamCodec.composite(
+				ByteBufCodecs.BOOL, OpenEditor::barber, OpenEditor::new);
 
 		@Override
 		public Type<? extends CustomPacketPayload> type() {
@@ -83,7 +87,12 @@ public final class HbNetwork {
 	}
 
 	public static void openEditor(ServerPlayer player) {
-		ServerPlayNetworking.send(player, new OpenEditor());
+		ServerPlayNetworking.send(player, new OpenEditor(false));
+	}
+
+	/** Chez le barbier : la coupe, ses réglages, la teinture et la pilosité seulement. */
+	public static void openBarber(ServerPlayer player) {
+		ServerPlayNetworking.send(player, new OpenEditor(true));
 	}
 
 	/** Une couche se nomme {@code namespace:nom}, ou reste vide ; tout le reste est effacé. */
