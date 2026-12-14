@@ -39,7 +39,7 @@ public class HumanRenderer<T extends Mob & HearthbornHuman> extends MobRenderer<
 		addLayer(new CustomHeadLayer<>(this, context.getModelSet(), context.getPlayerSkinRenderCache()));
 		addLayer(new ChestLayer(this, context.getModelSet()));
 		addLayer(new BellyLayer(this, context.getModelSet()));
-		addLayer(new BodyPartsLayer(this));
+		addLayer(new BodyPartsLayer<>(this));
 	}
 
 	@Override

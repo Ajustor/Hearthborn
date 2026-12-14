@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 0.6.0 — 2026-12-14
+
+API `hearthborn-api` 0.6.0 : `HearthbornClientApi.humanLayer` et `extractHuman`, pour dessiner la coupe en 3D (et
+l'accessoire, les parties de race) sur le modèle d'un PNJ d'un autre mod.
+
+### Nouveautés
+
+- Les citoyens de MineCities portent leur coupe en 3D
+
 ## 0.5.0 — 2026-12-14
 
 ### Nouveautés

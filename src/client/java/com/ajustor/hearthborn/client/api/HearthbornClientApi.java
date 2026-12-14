@@ -58,4 +58,27 @@ public final class HearthbornClientApi {
 	public static <T extends Mob & HearthbornHuman> EntityRendererProvider<T> humanRenderer() {
 		return HumanRenderer::new;
 	}
+
+	/**
+	 * Pour le modèle humanoïde d'un PNJ d'un autre mod, posé sur {@link #skin} : la couche de Hearthborn qui dessine sa
+	 * coupe en 3D, son accessoire de tête par-dessus et ses parties de race (oreilles, queue...). À ajouter au rendu
+	 * ({@code addLayer(HearthbornClientApi.humanLayer(this))}), et à nourrir à chaque image par {@link #extractHuman}.
+	 */
+	public static <S extends net.minecraft.client.renderer.entity.state.HumanoidRenderState, M extends net.minecraft.client.model.HumanoidModel<S>>
+			net.minecraft.client.renderer.entity.layers.RenderLayer<S, M> humanLayer(
+					net.minecraft.client.renderer.entity.RenderLayerParent<S, M> parent) {
+		return new com.ajustor.hearthborn.client.part.BodyPartsLayer<>(parent);
+	}
+
+	/**
+	 * Ce que {@link #humanLayer} dessinera de cet humain, depuis {@code extractRenderState}. {@code headCovered} : son
+	 * couvre-chef cache les cheveux de la tête (un casque les cache déjà) ; ceux du dos restent. Rien pour une entité
+	 * qui n'est pas un humain.
+	 */
+	public static void extractHuman(net.minecraft.world.entity.LivingEntity entity,
+			net.minecraft.client.renderer.entity.state.EntityRenderState state, boolean headCovered) {
+		var look = com.ajustor.hearthborn.client.look.HumanLook.of(entity);
+		state.setData(com.ajustor.hearthborn.client.part.BodyPartsLayer.KEY,
+				look == null ? null : com.ajustor.hearthborn.client.render.HumanRenderData.worn(look, headCovered));
+	}
 }

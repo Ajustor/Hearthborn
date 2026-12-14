@@ -29,9 +29,9 @@ repositories {
 }
 
 dependencies {
-	compileOnly("com.ajustor.hearthborn:hearthborn-api:0.5.0+26.3")
+	compileOnly("com.ajustor.hearthborn:hearthborn-api:0.6.0+26.3")
 	// To run the game in development with Hearthborn:
-	// runtimeOnly("maven.modrinth:hearthborn:0.5.0+26.3")
+	// runtimeOnly("maven.modrinth:hearthborn:0.6.0+26.3")
 }
 ```
 
@@ -278,6 +278,10 @@ registrar.childSpawner((level, pos, parents, genome, sex, name) -> {
 
 - `skin(entity)`: a human's genetic skin (64×64, player format), to put on your own model and keep your animations
   and accessories. A belly can sample `texOffs(18, 24)`.
+- `humanLayer(renderer)` and `extractHuman(entity, state, headCovered)`: on that model of yours (a `HumanoidModel`),
+  the 3D haircut, the head accessory over it and the race parts. `addLayer(HearthbornClientApi.humanLayer(this))` in
+  the renderer, then `extractHuman(...)` in `extractRenderState`; `headCovered` hides the hair on the head under your
+  own headgear (a helmet already does).
 - `humanRenderer()`: renders a human NPC like a player (skin composed from its genome, body parts, belly):
   `EntityRendererRegistry.register(MY_TYPE, HearthbornClientApi.humanRenderer())`.
 - `holdEditor(() -> condition)`: holds back the first-join editor until your own screen (a race choice, for

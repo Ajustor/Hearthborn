@@ -29,9 +29,9 @@ repositories {
 }
 
 dependencies {
-	compileOnly("com.ajustor.hearthborn:hearthborn-api:0.5.0+26.3")
+	compileOnly("com.ajustor.hearthborn:hearthborn-api:0.6.0+26.3")
 	// Pour lancer le jeu en développement avec Hearthborn :
-	// runtimeOnly("maven.modrinth:hearthborn:0.5.0+26.3")
+	// runtimeOnly("maven.modrinth:hearthborn:0.6.0+26.3")
 }
 ```
 
@@ -284,6 +284,10 @@ registrar.childSpawner((level, pos, parents, genome, sex, name) -> {
 
 - `skin(entity)` : le skin génétique (64×64, format joueur) d'un humain, pour le poser sur votre propre modèle et
   garder vos animations et accessoires. Un ventre se dessine en `texOffs(18, 24)`.
+- `humanLayer(renderer)` et `extractHuman(entity, state, headCovered)` : sur ce modèle à vous (un `HumanoidModel`),
+  la coupe en 3D, l'accessoire de tête par-dessus et les parties de race. `addLayer(HearthbornClientApi.humanLayer(this))`
+  dans le rendu, puis `extractHuman(...)` dans `extractRenderState` ; `headCovered` cache les cheveux de la tête sous
+  votre propre couvre-chef (un casque les cache déjà).
 - `humanRenderer()` : le rendu d'un PNJ humain comme un joueur (skin composé de son génome, parties du corps, ventre) :
   `EntityRendererRegistry.register(MY_TYPE, HearthbornClientApi.humanRenderer())`.
 - `holdEditor(() -> condition)` : retient l'éditeur de première connexion tant que votre écran (un choix de race par

@@ -47,7 +47,7 @@ public final class HearthbornClient implements ClientModInitializer {
 			if (renderer instanceof AvatarRenderer<?> avatar) {
 				helper.register(new ChestLayer(avatar, context.getModelSet()));
 				helper.register(new com.ajustor.hearthborn.client.render.BellyLayer(avatar, context.getModelSet()));
-				helper.register(new com.ajustor.hearthborn.client.part.BodyPartsLayer(avatar));
+				helper.register(new com.ajustor.hearthborn.client.part.BodyPartsLayer<>(avatar));
 			}
 		});
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(

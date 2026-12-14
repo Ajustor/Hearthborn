@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.0 — 2026-12-14
+
+API `hearthborn-api` 0.6.0: `HearthbornClientApi.humanLayer` and `extractHuman`, to draw the 3D haircut (and the
+accessory, the race parts) on another mod's NPC model.
+
+### New features
+
+- MineCities citizens wear their 3D haircut
+
 ## 0.5.0 — 2026-12-14
 
 ### New features

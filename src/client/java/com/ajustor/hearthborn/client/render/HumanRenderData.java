@@ -31,6 +31,21 @@ public final class HumanRenderData {
 		return Math.min(1, (day - 2) / (float) (total - 2));
 	}
 
+	/**
+	 * Ce que {@link BodyPartsLayer} dessine d'un humain : ses parties de race, sa coupe en 3D (sans son skin Mojang, ni
+	 * avec l'option à plat) teinte par ses cheveux ou leur teinture, son accessoire de tête. {@code headCovered} : un
+	 * couvre-chef cache les cheveux de la tête.
+	 */
+	public static BodyPartsLayer.Worn worn(HumanLook look, boolean headCovered) {
+		var phenotype = look.phenotype();
+		var appearance = look.appearance();
+		int hair = appearance.hairDye() == com.ajustor.hearthborn.api.Appearance.NATURAL ? phenotype.hair() : appearance.hairDye();
+		var cut = appearance.mojangSkin() || !com.ajustor.hearthborn.client.config.ClientConfig.get().hair3d ? null
+				: com.ajustor.hearthborn.appearance.HairCut.of(appearance.hair()).orElse(null);
+		return new BodyPartsLayer.Worn(look.race().map(com.ajustor.hearthborn.api.race.Race::bodyParts).orElse(List.of()),
+				phenotype.skin(), hair, cut, appearance.accessory(), headCovered);
+	}
+
 	public static void fill(Entity entity, AvatarRenderState state) {
 		HumanLook look = HumanLook.of(entity);
 		state.setData(BodyShape.KEY, BodyShape.of(look));
@@ -39,15 +54,7 @@ public final class HumanRenderData {
 			state.setData(BELLY, null);
 			return;
 		}
-		var phenotype = look.phenotype();
-		var appearance = look.appearance();
-		// La teinture remplace la couleur des cheveux ; avec son skin Mojang, le joueur n'a pas de coupe en 3D.
-		int hair = appearance.hairDye() == com.ajustor.hearthborn.api.Appearance.NATURAL ? phenotype.hair() : appearance.hairDye();
-		var cut = appearance.mojangSkin() || !com.ajustor.hearthborn.client.config.ClientConfig.get().hair3d ? null
-				: com.ajustor.hearthborn.appearance.HairCut.of(appearance.hair()).orElse(null);
-		state.setData(BodyPartsLayer.KEY, new BodyPartsLayer.Worn(
-				look.race().map(com.ajustor.hearthborn.api.race.Race::bodyParts).orElse(List.of()),
-				phenotype.skin(), hair, cut, appearance.accessory()));
+		state.setData(BodyPartsLayer.KEY, worn(look, false));
 		var status = entity.getAttached(HbAttachments.PREGNANCY_DAY);
 		int day = status == null ? 0 : status.day();
 		float belly = status == null ? 0 : belly(day, status.total());
