@@ -74,13 +74,14 @@ public final class HairModels {
 			int length = cut.length();
 			// Le dessus.
 			head.texOffs(0, 0).addBox(-out, top - t, -out, 2 * out, t, 2 * out, none);
-			// L'arrière et les côtés, jusqu'aux oreilles (court), au menton, ou toute la tête.
+			// Les côtés jusqu'aux oreilles (court), au menton, ou toute la tête ; l'arrière couvre la nuque dès la
+			// coupe courte (le skin n'a pas de cheveux dessous : rien ne doit laisser voir le crâne).
 			float back = switch (length) {
-				case 1 -> 5;
+				case 1 -> 7;
 				case 2 -> 7.5f;
 				default -> 8 + GAP;
 			};
-			float sides = length == 1 ? 3 : back;
+			float sides = length == 1 ? 5 : back;
 			float sideFront = length == 1 ? -in : -3;
 			head.texOffs(0, 20).addBox(-out, top, in, 2 * out, back + GAP, t, none);
 			head.texOffs(20, 20).addBox(-out, top, sideFront, t, sides + GAP, in - sideFront, none);

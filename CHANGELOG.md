@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.1 — 2026-12-15
+
+### Changes
+
+- With 3D haircuts, the skin no longer has painted hair: only the 3D haircut shows (a shaved scalp keeps its shading).
+  Short haircuts now cover the nape.
+
 ## 0.6.0 — 2026-12-14
 
 API `hearthborn-api` 0.6.0: `HearthbornClientApi.humanLayer` and `extractHuman`, to draw the 3D haircut (and the

@@ -71,11 +71,24 @@ public final class HumanSkins {
 		List<com.ajustor.hearthborn.api.race.Race.Layer> raceLayers =
 				look.race().map(com.ajustor.hearthborn.api.race.Race::layers).orElse(List.of());
 		Identifier texture = TEXTURES.computeIfAbsent(
-				new Key(phenotype, a.sex(), com.ajustor.hearthborn.appearance.HairCut.flatLayer(a.hair()), a.facialHair(), a.outfit(), a.outfitColor(), a.accessory(), a.marks(),
+				new Key(phenotype, a.sex(), flatHair(a.hair()), a.facialHair(), a.outfit(), a.outfitColor(), a.accessory(), a.marks(),
 						raceLayers), HumanSkins::compose);
 		ClientAsset.ResourceTexture asset = new ClientAsset.ResourceTexture(texture, texture);
 		return new PlayerSkin(asset, original.cape(), original.elytra(),
 				a.sex() == Sex.FEMALE ? PlayerModelType.SLIM : PlayerModelType.WIDE, original.secure());
+	}
+
+	/**
+	 * Les cheveux peints sur le skin. Avec les coupes en 3D, ils sont dans le modèle et le skin n'en a pas : seul un
+	 * crâne rasé (ou les côtés d'une crête) garde son ombre de cheveux. Sans elles, ou pour une couche d'un autre mod,
+	 * la couche plate.
+	 */
+	private static String flatHair(String hair) {
+		var cut = com.ajustor.hearthborn.appearance.HairCut.of(hair);
+		if (cut.isEmpty() || !com.ajustor.hearthborn.client.config.ClientConfig.get().hair3d) {
+			return com.ajustor.hearthborn.appearance.HairCut.flatLayer(hair);
+		}
+		return cut.get().length() == 0 || cut.get().crest() ? "hearthborn:buzz" : "";
 	}
 
 	private static Identifier compose(Key key) {

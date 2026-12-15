@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 0.6.1 — 2026-12-15
+
+### Changements
+
+- Avec les coupes en 3D, le skin n'a plus de cheveux peints : on ne voit que la coupe en 3D (un crâne rasé garde son
+  ombre). Les coupes courtes couvrent maintenant la nuque.
+
 ## 0.6.0 — 2026-12-14
 
 API `hearthborn-api` 0.6.0 : `HearthbornClientApi.humanLayer` et `extractHuman`, pour dessiner la coupe en 3D (et

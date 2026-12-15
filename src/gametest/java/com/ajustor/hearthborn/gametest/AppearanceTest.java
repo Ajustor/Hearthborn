@@ -195,6 +195,12 @@ public class AppearanceTest implements FabricClientGameTest {
 				context.waitTicks(10);
 				context.takeScreenshot("haircuts_" + g + "_back");
 			}
+			// De loin : les humains restent visibles (pas seulement leur nom).
+			for (int d : new int[] {16, 48}) {
+				server.runCommand("tp @a 0 -59 " + (4 - d) + " 0 5");
+				context.waitTicks(10);
+				context.takeScreenshot("far_" + d);
+			}
 			context.runOnClient(mc -> { if (mc.gui.hud.isHidden()) mc.gui.hud.toggle(); });
 		}
 		try (TestSingleplayerContext world = save.open()) {

@@ -29,9 +29,9 @@ repositories {
 }
 
 dependencies {
-	compileOnly("com.ajustor.hearthborn:hearthborn-api:0.6.0+26.3")
+	compileOnly("com.ajustor.hearthborn:hearthborn-api:0.6.1+26.3")
 	// Pour lancer le jeu en développement avec Hearthborn :
-	// runtimeOnly("maven.modrinth:hearthborn:0.6.0+26.3")
+	// runtimeOnly("maven.modrinth:hearthborn:0.6.1+26.3")
 }
 ```
 
@@ -161,10 +161,11 @@ Les sortes de Hearthborn sont `hair`, `facial_hair`, `outfit`, `accessory` et `m
 couches de n'importe quelle sorte (`markings` par exemple) avec `Race.Layer(kind, id, tint)`. Un mod ou un pack de
 ressources qui ajoute des coupes ou des tenues n'a besoin d'aucun code.
 
-Les coupes de Hearthborn sont aussi en 3D, posées sur leur couche plate ; celles d'un autre mod restent plates. Une
+Les coupes de Hearthborn sont aussi en 3D : le skin n'a alors plus de cheveux peints (seul un crâne rasé garde son ombre) ; celles d'un autre mod restent plates. Une
 coupe faite chez le barbier se range dans `Appearance.hair()` comme une couche, `hearthborn:cut/` suivi de cinq
 chiffres : longueur (0–4), frange (0–2), volume (0–2), arrière (0 lâché, 1 queue de cheval, 2 chignon, 3 tresses),
-crête (0–1). Hearthborn la dessine sur la couche plate de sa coupe la plus proche.
+crête (0–1). Sans les coupes en 3D, Hearthborn peint à plat sa coupe la plus proche. Un modèle qui dessine le skin
+sans `HearthbornClientApi.humanLayer` n'a pas de cheveux.
 
 ## Contraintes de l'éditeur
 

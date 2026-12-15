@@ -41,6 +41,7 @@ public class OptionsScreen extends Screen {
 				.create(x, y + 48, W, 20, Component.translatable("options.hearthborn.hair3d"), (b, value) -> {
 					config.hair3d = value;
 					ClientConfig.save();
+					com.ajustor.hearthborn.client.skin.HumanSkins.clear(); // les cheveux plats vont et viennent
 				}));
 		addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> onClose())
 				.bounds(width / 2 - 75, Math.min(y + 88, height - 26), 150, 20).build());

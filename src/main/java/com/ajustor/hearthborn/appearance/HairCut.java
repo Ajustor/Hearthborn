@@ -8,8 +8,8 @@ import java.util.Optional;
  * du dos), la frange, le volume (0 plat, 1 normal, 2 gonflé), l'arrière (lâché, queue de cheval, chignon, tresses) et
  * une crête. Les coupes de Hearthborn en sont des préréglages ; une couche d'un autre mod n'en a pas (elle reste plate).
  * Une coupe faite chez le barbier se range comme une couche, sous le nom {@code hearthborn:cut/<réglages>} (voir
- * {@link #id()}) : elle passe partout où passe une coupe, et la couche plate dessous est la plus proche
- * ({@link #flatLayer}).
+ * {@link #id()}) : elle passe partout où passe une coupe. Sans les coupes en 3D, on peint à plat la couche la plus
+ * proche ({@link #flatLayer}).
  */
 public record HairCut(int length, int fringe, int volume, int back, boolean crest) {
 	public static final int FRINGE_NONE = 0;
@@ -66,8 +66,8 @@ public record HairCut(int length, int fringe, int volume, int back, boolean cres
 	}
 
 	/**
-	 * La couche plate à poser sous une coupe : elle-même, ou pour une coupe du barbier la plus proche de Hearthborn
-	 * (elle couvre le crâne, et c'est elle qu'on voit sans les coupes en 3D).
+	 * La couche plate d'une coupe, celle qu'on voit sans les coupes en 3D : elle-même, ou pour une coupe du barbier la
+	 * plus proche de Hearthborn.
 	 */
 	public static String flatLayer(String hairLayer) {
 		if (!custom(hairLayer)) {
