@@ -81,4 +81,24 @@ public final class HearthbornClientApi {
 		state.setData(com.ajustor.hearthborn.client.part.BodyPartsLayer.KEY,
 				look == null ? null : com.ajustor.hearthborn.client.render.HumanRenderData.worn(look, headCovered));
 	}
+
+	/**
+	 * Le ventre d'une future mère sur le modèle humanoïde d'un PNJ d'un autre mod, qui garde sa propre texture :
+	 * {@code addLayer(HearthbornClientApi.bellyLayer(this, this::getTextureLocation, 64, 64))}, nourri à chaque image
+	 * par {@link #extractBelly}. Il prend le devant du torse en {@code texOffs(18, 24)}, comme sur un skin de joueur ;
+	 * {@code width} et {@code height} : la taille de la texture.
+	 */
+	public static <S extends net.minecraft.client.renderer.entity.state.HumanoidRenderState, M extends net.minecraft.client.model.HumanoidModel<S>>
+			net.minecraft.client.renderer.entity.layers.RenderLayer<S, M> bellyLayer(
+					net.minecraft.client.renderer.entity.RenderLayerParent<S, M> parent,
+					java.util.function.Function<S, net.minecraft.resources.Identifier> texture, int width, int height) {
+		return new com.ajustor.hearthborn.client.render.HumanoidBellyLayer<>(parent, texture, width, height);
+	}
+
+	/** Ce que {@link #bellyLayer} dessinera de cette entité, depuis {@code extractRenderState} : rien si elle n'attend pas d'enfant. */
+	public static void extractBelly(net.minecraft.world.entity.LivingEntity entity,
+			net.minecraft.client.renderer.entity.state.EntityRenderState state) {
+		state.setData(com.ajustor.hearthborn.client.render.HumanRenderData.BELLY,
+				com.ajustor.hearthborn.client.render.HumanRenderData.belly(entity));
+	}
 }

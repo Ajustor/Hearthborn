@@ -282,6 +282,10 @@ registrar.childSpawner((level, pos, parents, genome, sex, name) -> {
   the 3D haircut, the head accessory over it and the race parts. `addLayer(HearthbornClientApi.humanLayer(this))` in
   the renderer, then `extractHuman(...)` in `extractRenderState`; `headCovered` hides the hair on the head under your
   own headgear (a helmet already does).
+- `bellyLayer(renderer, texture, width, height)` and `extractBelly(entity, state)`: a mother-to-be's belly on that
+  model of yours, painted with your own texture (the torso front laid out as on a player skin).
+  `addLayer(HearthbornClientApi.bellyLayer(this, this::getTextureLocation, 128, 128))` in the renderer, then
+  `extractBelly(...)` in `extractRenderState`.
 - `humanRenderer()`: renders a human NPC like a player (skin composed from its genome, body parts, belly):
   `EntityRendererRegistry.register(MY_TYPE, HearthbornClientApi.humanRenderer())`.
 - `holdEditor(() -> condition)`: holds back the first-join editor until your own screen (a race choice, for

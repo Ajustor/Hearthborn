@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.0 — 2026-12-20
+
+API `hearthborn-api` 0.7.0: `HearthbornClientApi.bellyLayer` and `extractBelly`, to draw a pregnant belly on another
+mod's NPC model, with its own texture.
+
+### Fixes
+
+- Pregnant Mushoku companions now show their belly (it used to stay flat)
+
 ## 0.6.1 — 2026-12-15
 
 ### Changes

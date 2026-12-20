@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 0.7.0 — 2026-12-20
+
+API `hearthborn-api` 0.7.0 : `HearthbornClientApi.bellyLayer` et `extractBelly`, pour dessiner le ventre d'une future
+mère sur le modèle d'un PNJ d'un autre mod, avec sa propre texture.
+
+### Corrections
+
+- Les compagnes de Mushoku enceintes montrent leur ventre (il restait plat)
+
 ## 0.6.1 — 2026-12-15
 
 ### Changements

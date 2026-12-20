@@ -46,6 +46,13 @@ public final class HumanRenderData {
 				phenotype.skin(), hair, cut, appearance.accessory(), headCovered);
 	}
 
+	/** Le ventre de cette entité (0 à 1), ou rien si elle n'attend pas d'enfant ou qu'il ne se voit pas encore. */
+	public static Float belly(Entity entity) {
+		var status = entity.getAttached(HbAttachments.PREGNANCY_DAY);
+		float belly = status == null ? 0 : belly(status.day(), status.total());
+		return belly > 0 ? belly : null;
+	}
+
 	public static void fill(Entity entity, AvatarRenderState state) {
 		HumanLook look = HumanLook.of(entity);
 		state.setData(BodyShape.KEY, BodyShape.of(look));
@@ -57,8 +64,7 @@ public final class HumanRenderData {
 		state.setData(BodyPartsLayer.KEY, worn(look, false));
 		var status = entity.getAttached(HbAttachments.PREGNANCY_DAY);
 		int day = status == null ? 0 : status.day();
-		float belly = status == null ? 0 : belly(day, status.total());
-		state.setData(BELLY, belly > 0 ? belly : null);
+		state.setData(BELLY, belly(entity));
 		if (day >= HIDE_CHESTPLATE_DAY && com.ajustor.hearthborn.client.config.ClientConfig.get().hidePregnantChestplate) {
 			state.chestEquipment = ItemStack.EMPTY;
 		}

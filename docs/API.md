@@ -289,6 +289,10 @@ registrar.childSpawner((level, pos, parents, genome, sex, name) -> {
   la coupe en 3D, l'accessoire de tête par-dessus et les parties de race. `addLayer(HearthbornClientApi.humanLayer(this))`
   dans le rendu, puis `extractHuman(...)` dans `extractRenderState` ; `headCovered` cache les cheveux de la tête sous
   votre propre couvre-chef (un casque les cache déjà).
+- `bellyLayer(renderer, texture, largeur, hauteur)` et `extractBelly(entity, state)` : le ventre d'une future mère sur
+  ce modèle à vous, peint avec votre propre texture (le devant du torse placé comme sur un skin de joueur).
+  `addLayer(HearthbornClientApi.bellyLayer(this, this::getTextureLocation, 128, 128))` dans le rendu, puis
+  `extractBelly(...)` dans `extractRenderState`.
 - `humanRenderer()` : le rendu d'un PNJ humain comme un joueur (skin composé de son génome, parties du corps, ventre) :
   `EntityRendererRegistry.register(MY_TYPE, HearthbornClientApi.humanRenderer())`.
 - `holdEditor(() -> condition)` : retient l'éditeur de première connexion tant que votre écran (un choix de race par
